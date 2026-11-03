@@ -16,28 +16,17 @@ yalnızca koddan ve test çıktısından doğrulanmış bilgilerdir.
 - Görüntü: E1M1'de kare başına 7,5 ms.
 - En yavaş oyun mantığı: E4M7'de tic başına yaklaşık 14 ms (bütün canavarlar uyanıkken).
 - Çizgi özellikleri: 2929 çizginin 2584'ü işleniyor (%88).
-- Çıkışa yol bulunan haritalar: 36 haritanın 35'i.
+- Çıkışa yol bulunan haritalar: 36 haritanın 36'sı (iyimser denetim, bkz. Açık konular).
 
 ## Açık konular
 
-### 1. E2M6'da çıkışa giden yol bulunamıyor (nedeni henüz bilinmiyor)
+### 1. Haritaların baştan sona oynanışı doğrulanmadı
 
-`wd_maptest`, çıkışın 36 haritanın 35'inde erişilebilir olduğunu raporluyor. Takılan harita listesi
-testte sabit: liste iyileşse de kötüleşse de test kalır ve bilinçli güncellenmesi gerekir.
+`wd_maptest` her 36 haritada çıkışa bir yol buluyor ve bulamazsa test kalıyor. Ama bu denetim iyimser:
+canavarları yok sayıyor ve kritik geçişleri tek tek sınıyor. Hiçbir harita başlangıçtan çıkışa kadar
+oynatılmadı. Sıradaki doğal adım, oyuncuyu gerçek hareket koduyla çıkışa yürüten otomatik bir test.
 
-E2M6'nın bitirilemediği kanıtlanmış değil. Denetim 393 sektörün 115'ine ulaşıyor ve hiç anahtar alamıyor.
-Şimdiye kadar bakılanlar:
-
-- Ulaşılan alandaki düğmeler (ör. 212, 297, 618) yalnızca kapalı odaları açıyor veya uzaktaki sektörleri
-  hareket ettiriyor. Çıkış yolu açmıyorlar.
-- 96 birime kadar geçişler tarandı. Yakın adayların hepsi kapalı kapılar veya alçak geçitler.
-- Üç anahtarın da yolu ulaşılamayan düğmelere bağlı: mavi için 1041 (sektör 188), sarı için 1297
-  (sektör 231), kırmızı için 870 (sektör 154).
-- Oyuncunun kullanabileceği teleportların hepsi ulaşılamayan sektörlerde.
-- Henüz bakılmadı: başlangıç odasındaki -56'lık çukur (sektör 373, 381), canavarların çalıştırdığı
-  çizgiler (ör. 88) ve haritanın başka bir motorda nasıl oynandığı.
-
-Çözülen yedi harita:
+Çözülen sekiz harita:
 
 | Harita | Sorun neredeydi | Ayrıntı | Doğrulama |
 |---|---|---|---|
@@ -47,10 +36,12 @@ E2M6'nın bitirilemediği kanıtlanmış değil. Denetim 393 sektörün 115'ine 
 | E4M3 | Denetim | Düğme, geçilemeyen bir çizginin arkasındaki oyukta. Motor zaten basabiliyordu | Gerçek `wd_specials` |
 | E3M3 | Denetim | Anahtar kaidesini indiren düğme, oyuncunun sığmadığı ince bir kırmızı kapının arkasında. İlk basış kapıyı açar, ikincisi içinden düğmeye yetişir. Denetim tek kullanımlık çizgilerin silindiğini saymıyordu | Gerçek `wd_specials` |
 | E3M4 | Denetim | Sarı anahtara giden merdivende 56 birimlik koşarak atlama var | Gerçek `wd_move`: 35 kare/saniyede koşarak 9'da 9, yürüyerek 9'da 0 |
+| E2M6 | Motor | Kırmızı anahtar ve haritanın çoğu 124 birimlik bir hendeğin ötesinde, koşarak atlanıyor. Oyuncu Doom'dan yavaştı (500 yerine 583 birim/sn) ve düşüşe bir tic erken başlıyordu | Gerçek `wd_move`: koşarak 7'de 7, yürüyerek 7'de 0 |
 | E1M7 | Denetim | Sarı anahtar baklava biçimli bir kaidede. Oyuncu kaideye çıkamıyor, ama alma kuralı eksenlere paralel bir kare (±36) olduğu için köşeden yetişiyor | Gerçek `wd_move` ve `wd_combat` |
 
 Motor düzeltmesi: basamak artık ayaktan ölçülüyor, gövde değdiği en yüksek zeminde duruyor, düşüş
-yerçekimiyle hızlanıyor. Bu geçişlerin testi var, ama haritaların baştan sona oynanışı test edilmedi.
+Doom'daki gibi hızlanıyor (tic başına 0, 2, 3, 4...), yürüme ve koşu hızları Doom'un değerleri (292 ve 583
+birim/sn; 583 kaynaklardan, 292 ondan türetildi). Bu geçişlerin testi var, ama haritaların baştan sona oynanışı test edilmedi.
 
 Elenen olasılık: uzaktan vurulan çizgileri her zaman çalışır saymak hiçbir haritayı tek başına çözmedi.
 
@@ -77,13 +68,11 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 
 ## Sıradaki adımlar
 
-1. Yeni hareketi elle oynayarak denemek: kenardan düşme, asansör, basamaklar. Önce `oyna E3M2`.
-2. E2M6: yukarıda "henüz bakılmadı" diye yazılanlar.
-3. Kare hızı: E3M4 atlaması `wd_move` kare hızına bağlı. 35 kare/saniyede koşarak 9'da 9 geçiyor, 25'te
-   9'da 6. Oyun yavaş çalışırsa atlama zorlaşır. Hareketi sabit 35 Hz adımlarla çalıştırmak bunu çözer.
-4. Koşu hızı: oyuncu saniyede 500 birim gidiyor, Doom'da yaklaşık 583 (bu sayı hatırladığım değer,
-   kaynaktan doğrulanmadı). Koşarak atlama gereken yerlerde fark önemli olabilir.
-5. Özellik 48 (hareketli duvar): en yaygın eksik, 20 haritada görünüyor.
+1. Başlangıçtan çıkışa otomatik oynatma testi.
+2. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. Önce `oyna E2M6`.
+3. Doom'da hızlanma var, bizde hız anında tam değerine çıkıyor. Atlama öncesi kısa koşu mesafeleri Doom'da
+   daha zor olabilir, bizde bu fark ölçülmedi.
+4. Özellik 48 (hareketli duvar): en yaygın eksik, 20 haritada görünüyor.
 
 ## Depo notları
 
@@ -109,3 +98,7 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 - **2026-11-03:** MATLAB Online'da `wd_loadwad` "Index exceeds array bounds" verdi: dosya açıldı ama içinden 4
   bayt bile okunamadı, büyük ihtimalle Drive'daki WAD boş veya eksik (doğrulanmadı). Çok küçük dosya için açık bir
   hata mesajı eklendi. Oyun MATLAB Online'da henüz çalıştırılıp denenmedi.
+- **2026-11-03:** E2M6 çözüldü, gerçek motor hatasıydı: hız ve düşüş Doom'a göre eksikti. `wd_selftest`'in
+  duvar kontrolü de değişti: eski hali ortak çizgisiz sektöre geçişi hata sayıyordu, yenisi geçilemez çizgileri ve
+  24 birimden yüksek basamakları doğrudan sınıyor (çarpışması kapatılmış kopyada 10. adımda yakaladı). Kare
+  hızı ölçümü: E2M6 hendeği 15-60 kare/sn arası 17'de 17. Dört test takımı geçiyor. Elle oynanarak denenmedi.

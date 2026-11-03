@@ -370,6 +370,7 @@ disp('key: E1M7 yellow key is out of reach head on, within reach from the corner
 
 %% --- A running jump ---
 % E3M4's stairs to the yellow key cross a 56 unit gap over a hurting floor, 16 units up.
+% It is short enough that a walk gets across too.
 L = levels{strcmp(maps, 'E3M4')};
 assert(L.lnSpecial(825) == 18 && L.lnTag(825) == 49 && L.secFloor(177) == 88, 'E3M4 changed');
 far = player(L);
@@ -381,12 +382,29 @@ for run = [0 1]
     starts = -1400:1.7:-1385;
     for x0 = starts
         q = struct('x', x0, 'y', -2016, 'ang', 0, 'z', 72 + 41);
-        q = walk(L, q, run, 0.5);
+        q = walk(L, q, run, 1);
         crossed = crossed + (q.z - 41 >= 88);
     end
-    assert(crossed == run * numel(starts), 'E3M4: %d of %d jumps crossed, run %d', crossed, numel(starts), run);
+    assert(crossed == numel(starts), 'E3M4: %d of %d jumps crossed, run %d', crossed, numel(starts), run);
 end
-disp('jump: E3M4 56 unit gap is crossed running and not walking');
+disp('jump: E3M4 56 unit gap is crossed');
+
+% E2M6 needs a longer one, level this time: the pit between sectors 91 and 105 is 124
+% units across, and everything beyond it, the red key too, depends on crossing it.
+L = levels{strcmp(maps, 'E2M6')};
+assert(L.secFloor(98) == 0 && L.secFloor(91) == 64 && L.secFloor(105) == 64, 'E2M6 changed');
+south = atan2(-0.965, -0.263);
+for run = [0 1]
+    crossed = 0;
+    backs = 10:3:28;
+    for back = backs
+        q = struct('x', 1072 + 0.263 * back, 'y', 368 + 0.965 * back, 'ang', south, 'z', 64 + 41);
+        [q, visited] = walk(L, q, run, 1);
+        crossed = crossed + (q.z - 41 == 64 && any(visited == 105 | visited == 100));
+    end
+    assert(crossed == run * numel(backs), 'E2M6: %d of %d jumps crossed, run %d', crossed, numel(backs), run);
+end
+disp('jump: E2M6 124 unit pit is crossed running and not walking');
 
 %% --- A used door no longer stops the next press going through it ---
 % E3M3's key stands are lowered by a switch behind a thin red door. The player cannot
@@ -456,11 +474,8 @@ for i = 1:numel(levels)
     end
 end
 fprintf('\nexit reachable on %d of %d maps (optimistic check, ignores monsters)\n', sum(finishable), numel(levels));
-% Not proven impossible: the check may still lack a move these maps need. See PROGRESS.md.
 stuck = maps(~finishable);
-fprintf('not reached: %s\n', strjoin(stuck, ' '));
-assert(isequal(stuck, {'E2M6'}), ...
-    'the list of maps with no route changed: %s', strjoin(stuck, ' '));
+assert(isempty(stuck), 'no route to the exit on: %s', strjoin(stuck, ' '));
 disp('maptest OK');
 end
 
@@ -731,9 +746,9 @@ end
 
 function stones = steppingStones(L)
 %STEPPINGSTONES  Pairs of sectors with no shared line that a player's body can bridge.
-%   56 units is the longest crossing a level is known to need: E3M4's running jump,
-%   which wd_move is tested on. The fall during a crossing is counted against the step.
-GAP = 56;
+%   132 units is as far as a run can go on the level: 6 tics in the air, 20 units of
+%   fall, and a step of up to 24 at the end. wd_move is tested on E2M6's 124 unit pit.
+GAP = 132;
 stones = struct('from', {}, 'to', {}, 'between', {}, 'roundVia', {}, 'drop', {});
 seen = containers.Map('KeyType', 'char', 'ValueType', 'logical');
 xs = [L.lnX1, L.lnX1 + L.lnDX];
@@ -802,10 +817,10 @@ end
 
 function h = fallWhileCrossing(gap)
 % The body rests on the ledge until it has fully left it, so only the part of the gap
-% wider than the body is in the air. A run covers 500/35 units a tic and a fall drops
-% 2 units in its first tic and one more in each tic after that, as in wd_move.
-tics = ceil(max(0, gap - 32) / (500 / 35));
-h = sum(2:(1 + tics)) * (tics > 0);
+% wider than the body is in the air. A run covers 583/35 units a tic. As in wd_move, a
+% fall drops nothing in its first tic, then 2 units, then one more each tic after that.
+tics = ceil(max(0, gap - 32) / (583 / 35));
+h = sum(2:tics) * (tics > 1);
 end
 
 function tf = crossesSolid(L, ax, ay, bx, by)

@@ -9,10 +9,10 @@ function p = wd_move(L, p, in, dt)
 %   floor it overlaps. Some levels need this: E3M2 crosses a gap barely wider than
 %   the player from one ledge to the next. A fall starts slowly for the same reason.
 RADIUS = 16; EYE = 41; STEP = 24; HEIGHT = 56;
-GRAVITY = 1225; FALL_START = 35;              % 1 unit per tic^2, 1 unit per tic
+GRAVITY = 1225; FIRST_FALL = 70;              % per tic: 1 more each tic, starting at 2
 
 p.ang = p.ang - in.turn * 2.6 * dt;
-spd = 280 + 220 * in.run;
+spd = 292 + 291 * in.run;                     % Doom's top speeds; E2M6 needs a running jump
 old2 = dist2(p.x, p.y);
 if in.fwd ~= 0 || in.strafe ~= 0
     fx = cos(p.ang); fy = sin(p.ang);
@@ -35,17 +35,17 @@ sec = wd_sector(L, p.x, p.y);
 target = restingFloor(p.x, p.y, dist2(p.x, p.y)) + EYE;
 % A player standing in a sector stays on its floor when that floor moves down.
 riding = isfield(p, 'standingIn') && p.standingIn == sec;
-if ~isfield(p, 'fallSpeed'), p.fallSpeed = FALL_START; end
+if ~isfield(p, 'fallSpeed'), p.fallSpeed = 0; end
 if p.z < target
     p.z = min(target, p.z + 300 * dt);        % climb steps and ride lifts
 elseif riding
     p.z = target;
 else
-    p.fallSpeed = p.fallSpeed + GRAVITY * dt;
-    p.z = max(target, p.z - p.fallSpeed * dt);
+    p.z = max(target, p.z - p.fallSpeed * dt);    % as in Doom, the first tic drops nothing
+    p.fallSpeed = max(FIRST_FALL, p.fallSpeed + GRAVITY * dt);
 end
 if p.z == target
-    p.fallSpeed = FALL_START;
+    p.fallSpeed = 0;
 end
 % Resting on a ledge beside the sector does not count as standing on its floor.
 if p.z == L.secFloor(sec) + EYE

@@ -36,19 +36,9 @@ for i = 1:N
     wk = wk + st.walkMs; px = px + st.pixelMs;
 end
 fprintf('render: %.1f ms/frame (BSP %.1f, pixels %.1f)\n', toc(t) / N * 1000, wk / N, px / N);
-% Random walk: the player must move, and must never leave the sectors that are
-% connected to the start on foot. Reaching any other sector means clipping a wall.
-reach = false(L.nSectors, 1); reach(sec) = true; q = sec;
-two = L.sgBack > 0; A = L.sgFront(two); B = L.sgBack(two);
-while ~isempty(q)
-    c = q(end); q(end) = [];
-    for j = unique([B(A == c); A(B == c)])'
-        if ~reach(j) && L.secFloor(j) - L.secFloor(c) <= 24 && ...
-                min(L.secCeil(j), L.secCeil(c)) - max(L.secFloor(j), L.secFloor(c)) >= 56
-            reach(j) = true; q(end+1) = j; %#ok<AGROW>
-        end
-    end
-end
+% Random walk: the player must move, and no step may pass through a solid line or up
+% a step higher than 24 units from the feet. Which sectors are reached says nothing
+% about this, because a run can land on a ledge that shares no line with the last one.
 rng(7, 'twister');
 p = cam; visited = false(L.nSectors, 1); pathLen = 0;
 in = struct('fwd', 1, 'strafe', 0, 'turn', 0, 'run', 1);
@@ -57,14 +47,15 @@ for i = 1:6000
         in.fwd = randi([0 1]); in.strafe = randi([-1 1]); in.turn = randi([-1 1]);
     end
     old = [p.x, p.y];
+    feet = max(p.z - 41, L.secFloor(wd_sector(L, p.x, p.y)));
     p = wd_move(L, p, in, 1/30);
+    crossed = wd_crossed(L, old(1), old(2), p.x, p.y, 1:numel(L.lnX1));
+    assert(~any(L.lnBlock(crossed)), 'clipped through a solid line at step %d', i);
+    assert(all(L.lnMaxFloor(crossed) - feet <= 24), 'climbed too high at step %d', i);
     pathLen = pathLen + hypot(p.x - old(1), p.y - old(2));
-    s = wd_sector(L, p.x, p.y);
-    visited(s) = true;
-    assert(reach(s), 'clipped through a wall into sector %d at step %d', s, i);
+    visited(wd_sector(L, p.x, p.y)) = true;
 end
 assert(pathLen > 1000, 'player barely moved: %.0f units', pathLen);
-fprintf('walk: %.0f units, %d sectors visited, %d of %d reachable with doors closed\n', ...
-    pathLen, sum(visited), sum(reach), L.nSectors);
+fprintf('walk: %.0f units, %d of %d sectors visited\n', pathLen, sum(visited), L.nSectors);
 disp('selftest OK');
 end
