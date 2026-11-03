@@ -313,19 +313,154 @@ for k = o(counts(o) > 0)'
     fprintf('  %3d: %4d lines, %2d maps\n', k - 1, counts(k), mapCount(k));
 end
 
+%% --- Stepping stones: the body rests on a ledge until it has fully left it ---
+% E3M2 climbs 55, 56, 75, 74, 77 in 16 unit steps, but 75 and 74 are 33 units apart
+% across the lower sector 56. Doom's player can cross, and the level needs it.
+L = levels{strcmp(maps, 'E3M2')};
+assert(wd_sector(L, 828, 1090) == 75 && wd_sector(L, 846, 1030) == 74, 'E3M2 changed');
+heading = atan2(1030 - 1090, 846 - 828);
+for run = [0 1]
+    q = struct('x', 828, 'y', 1090, 'ang', heading, 'z', L.secFloor(75) + 41);
+    [q, visited] = walk(L, q, run, 1.5);
+    assert(any(visited == 74), 'stepping stone: stuck in sector %d, run %d', ...
+        wd_sector(L, q.x, q.y), run);
+end
+% A plain 32 unit step, with no ledge to start from, stays too high.
+assert(wd_sector(L, 880, 1075) == 56, 'E3M2 changed');
+q = struct('x', 880, 'y', 1075, 'ang', -pi/2, 'z', L.secFloor(56) + 41);
+[~, visited] = walk(L, q, 1, 1.5);
+assert(all(visited == 56), 'climbed a 32 unit step');
+disp('stepping stone: E3M2 crosses from 75 to 74, a plain 32 unit step still blocks');
+% E4M8 has the same thing as a straight gap: 273 and 272 across the lower sector 337.
+L = levels{strcmp(maps, 'E4M8')};
+assert(wd_sector(L, 2048, 1824) == 273 && L.secFloor(337) == -24 && L.secFloor(272) == 8, 'E4M8 changed');
+for run = [0 1]
+    q = struct('x', 2048, 'y', 1824, 'ang', pi/2, 'z', L.secFloor(273) + 41);
+    [~, visited] = walk(L, q, run, 0.6);
+    assert(any(visited == 272), 'stepping stone: E4M8 did not reach sector 272, run %d', run);
+end
+disp('stepping stone: E4M8 crosses from 273 to 272');
+
+%% --- A key can be touched across a diagonal ledge that blocks the player ---
+% E1M7's yellow key stands in a diamond 33 units above the floor around it. Head on
+% the player stops short, but from the corner the key is within reach on both axes.
+L = levels{strcmp(maps, 'E1M7')};
+assert(L.secFloor(646) == -87 && L.secFloor(664) == -120 && L.secTag(151) == 56, 'E1M7 changed');
+far = player(L);
+[L, W] = wd_specials('activate', L, wd_newworld(), far, 4156);
+[L, ~] = runSeconds(L, W, far, 30);
+assert(L.secFloor(151) == -87, 'E1M7 key stand stopped at %g', L.secFloor(151));
+isYellowKey = @(M) any(M.things.item > 0 & M.things.x == 3424 & M.things.y == 992);
+assert(isYellowKey(L), 'E1M7 changed');
+keyAt = [3424, 992];
+for approach = [3*pi/2, 5*pi/4]        % head on from the south, then from the corner
+    M = L;
+    q = struct('x', keyAt(1) + 60 * cos(approach), 'y', keyAt(2) + 60 * sin(approach), ...
+        'ang', approach + pi, 'z', -120 + 41);
+    [~, ~, q] = wd_combat(M, wd_newworld(), q, 'init');
+    W = wd_newworld();
+    for t = 1:40
+        q = wd_move(M, q, struct('fwd', 1, 'strafe', 0, 'turn', 0, 'run', 0), 1/35);
+        [M, W, q] = wd_combat(M, W, q, 'tick', struct('tics', 1, 'fire', false, 'slot', 0, 'moving', true));
+    end
+    assert(q.z - 41 == -120, 'E1M7: climbed the ledge');
+    assert(isYellowKey(M) == (approach == 3*pi/2), 'E1M7: wrong result approaching at %.2f', approach);
+end
+disp('key: E1M7 yellow key is out of reach head on, within reach from the corner');
+
+%% --- A running jump ---
+% E3M4's stairs to the yellow key cross a 56 unit gap over a hurting floor, 16 units up.
+L = levels{strcmp(maps, 'E3M4')};
+assert(L.lnSpecial(825) == 18 && L.lnTag(825) == 49 && L.secFloor(177) == 88, 'E3M4 changed');
+far = player(L);
+[L, W] = wd_specials('activate', L, wd_newworld(), far, 825);
+[L, ~] = runSeconds(L, W, far, 30);
+assert(L.secFloor(272) == 72, 'E3M4: the floor to jump from stopped at %g', L.secFloor(272));
+for run = [0 1]
+    crossed = 0;
+    starts = -1400:1.7:-1385;
+    for x0 = starts
+        q = struct('x', x0, 'y', -2016, 'ang', 0, 'z', 72 + 41);
+        q = walk(L, q, run, 0.5);
+        crossed = crossed + (q.z - 41 >= 88);
+    end
+    assert(crossed == run * numel(starts), 'E3M4: %d of %d jumps crossed, run %d', crossed, numel(starts), run);
+end
+disp('jump: E3M4 56 unit gap is crossed running and not walking');
+
+%% --- A used door no longer stops the next press going through it ---
+% E3M3's key stands are lowered by a switch behind a thin red door. The player cannot
+% fit past the door, so the first press opens it and the second reaches through.
+L = levels{strcmp(maps, 'E3M3')};
+assert(L.secFloor(537) == 240 && L.lnSpecial(3090) == 33 && L.lnSpecial(3086) == 23, 'E3M3 changed');
+q = struct('x', 3850, 'y', -6608, 'ang', 0, 'z', 128 + 41);
+W = wd_newworld();
+W.keys = [false false true];
+[L, W] = wd_specials('use', L, W, q);
+[L, W] = runSeconds(L, W, q, 5);
+assert(L.secCeil(541) > L.secFloor(541) && L.lnSpecial(3090) == 0, 'E3M3: door did not open');
+assert(L.secFloor(537) == 240, 'E3M3: first press also lowered the stand');
+[L, W] = wd_specials('use', L, W, q);
+[L, ~] = runSeconds(L, W, q, 10);
+assert(L.secFloor(537) == 136, 'E3M3: second press left the stand at %g', L.secFloor(537));
+disp('switch: E3M3 first press opens the red door, second reaches the switch behind it');
+
+%% --- Two switches raising the same floor add up ---
+L = levels{strcmp(maps, 'E4M8')};
+W = wd_newworld();
+assert(L.secFloor(184) == -72, 'E4M8 changed');
+q = farPlayer(L, 184);
+for ln = [1326 1332]
+    [L, W] = wd_specials('activate', L, W, q, ln);
+    [L, W] = runSeconds(L, W, q, 10);
+end
+assert(L.secFloor(184) == -8, 'E4M8 floor ended at %g, expected -8', L.secFloor(184));
+disp('floor: E4M8 two switches raise sector 184 from -72 to -8');
+
+%% --- Stairs that only meet at a corner ---
+% E3M7 climbs in 20 unit steps, but 340 and 360 share a corner and no line. Going
+% straight on is a 40 unit step, so the way up is round the corner over the lower cell.
+L = levels{strcmp(maps, 'E3M7')};
+assert(L.secFloor(124) == 340 && L.secFloor(126) == 360 && L.secFloor(125) == 380, 'E3M7 changed');
+q = struct('x', 30, 'y', -670, 'ang', 0, 'z', 340 + 41);
+for run = [0 1]
+    [q2, visited] = walkPath(L, q, [50 -702; 52 -716; 66 -722; 120 -770], run);
+    assert(any(visited == 126) && q2.z == 360 + 41, ...
+        'corner: did not get up, ended in sector %d at height %g, run %d', ...
+        wd_sector(L, q2.x, q2.y), q2.z - 41, run);
+end
+disp('corner: E3M7 climbs from 124 to 126 round their shared corner');
+
+%% --- A switch in a niche works from beyond an impassable line, within reach ---
+L = levels{strcmp(maps, 'E4M3')};
+reached = false(L.nSectors, 1);
+reached(287) = true;
+[canPress, q] = pressable(L, 1839, reached);
+assert(canPress, 'E4M3 switch 1839 is out of reach');
+assert(L.secCeil(63) == L.secFloor(63), 'E4M3 changed');
+[L, W] = wd_specials('use', L, wd_newworld(), q);
+[L, ~] = runSeconds(L, W, q, 5);
+assert(L.secCeil(63) > L.secFloor(63), 'pressing the switch did not open its door');
+disp('switch: E4M3 line 1839 pressed across an impassable line, its door opened');
+
 %% --- Can each level be finished? An optimistic reachability check ---
 finishable = false(numel(levels), 1);
 for i = 1:numel(levels)
-    [finishable(i), sectorsReached, untouched] = canFinish(levels{i});
+    finishable(i) = canFinish(levels{i}, []);
+    if finishable(i), continue; end
+    % Only maps that need it pay for the search for ledges a player can cross.
+    [finishable(i), sectorsReached, untouched] = canFinish(levels{i}, steppingStones(levels{i}));
     if ~finishable(i)
         fprintf('  %s: reached %d of %d sectors; live lines at the edge: %s\n', maps{i}, ...
             sectorsReached, levels{i}.nSectors, mat2str(untouched));
     end
 end
 fprintf('\nexit reachable on %d of %d maps (optimistic check, ignores monsters)\n', sum(finishable), numel(levels));
-if any(~finishable)
-    fprintf('not reached: %s\n', strjoin(maps(~finishable), ' '));
-end
+% Not proven impossible: the check may still lack a move these maps need. See PROGRESS.md.
+stuck = maps(~finishable);
+fprintf('not reached: %s\n', strjoin(stuck, ' '));
+assert(isequal(stuck, {'E2M6'}), ...
+    'the list of maps with no route changed: %s', strjoin(stuck, ' '));
 disp('maptest OK');
 end
 
@@ -342,6 +477,33 @@ end
 function p = player(L)
 p = struct('x', L.startX, 'y', L.startY, 'ang', L.startAng);
 p.z = L.secFloor(wd_sector(L, p.x, p.y)) + 41;
+end
+
+function [q, visited] = walk(L, q, run, seconds)
+in = struct('fwd', 1, 'strafe', 0, 'turn', 0, 'run', run);
+visited = zeros(1, round(seconds * 35));
+for t = 1:numel(visited)
+    q = wd_move(L, q, in, 1/35);
+    visited(t) = wd_sector(L, q.x, q.y);
+end
+end
+
+function [q, visited] = walkPath(L, q, points, run)
+in = struct('fwd', 1, 'strafe', 0, 'turn', 0, 'run', run);
+visited = [];
+for k = 1:size(points, 1)
+    for t = 1:60
+        if hypot(points(k, 1) - q.x, points(k, 2) - q.y) < 8, break; end
+        q.ang = atan2(points(k, 2) - q.y, points(k, 1) - q.x);
+        q = wd_move(L, q, in, 1/35);
+        visited(end + 1) = wd_sector(L, q.x, q.y); %#ok<AGROW>
+    end
+end
+% Settle on whatever floor the walk ended on.
+in.fwd = 0;
+for t = 1:35
+    q = wd_move(L, q, in, 1/35);
+end
 end
 
 function p = farPlayer(L, s)
@@ -439,7 +601,7 @@ for t = 1:round(seconds * 35)
 end
 end
 
-function [ok, sectorsReached, untouched] = canFinish(L)
+function [ok, sectorsReached, untouched] = canFinish(L, stones)
 %CANFINISH  Grow the walkable area from the start, using every line it can work.
 %   Optimistic on purpose: a sector that ever moved counts at its best heights, and
 %   monsters are ignored. It finds levels that cannot be finished; it does not prove
@@ -480,6 +642,17 @@ for attempt = 1:80
                 grew = true;
             end
         end
+        for k = 1:numel(stones)
+            f = stones(k).from; to = stones(k).to; m = stones(k).between;
+            if ~reached(f) || reached(to) || any(floorHigh(m) > floorHigh(f)), continue; end
+            around = stones(k).roundVia;
+            if ~isempty(around) && min(floorLow(around)) - floorHigh(f) > 24, continue; end
+            top = min([ceilHigh(to); ceilHigh(f); ceilHigh(m(:))]);
+            if floorLow(to) - floorHigh(f) + stones(k).drop <= 24 && top - max(floorLow(to), floorHigh(f)) >= 56
+                reached(to) = true;
+                grew = true;
+            end
+        end
     end
 
     % Keys lying in reached sectors.
@@ -501,6 +674,17 @@ for attempt = 1:80
     inArmReach = seen(a) | reachedB(seen, b);
     usable = onFoot | (inArmReach & reachAcross);
 
+    % A longer press crosses several sectors, so it is checked with the game's own rule.
+    M = L;
+    M.secFloor = floorLow;
+    M.secCeil = ceilHigh;
+    M = wd_linegeom(M);
+    M.lnSpecial(used & [L.info.lines(L.lnSpecial + 1).once]' == 1) = 0;     % used up
+    pressed = strcmp(triggers, 'door') | strcmp(triggers, 'switch');
+    for k = find(~usable & ~used & pressed)'
+        usable(k) = pressable(M, k, reached);
+    end
+
     if any(usable & exits)
         ok = true;
         sectorsReached = sum(reached);
@@ -521,6 +705,9 @@ for attempt = 1:80
         end
         M = L;
         M.secFloor = floorLow;
+        if startsWith(rule.action, 'floor_up')
+            M.secFloor = floorHigh;         % several of these add up
+        end
         M.secCeil = ceilHigh;
         M = wd_linegeom(M);
         W2 = wd_newworld();
@@ -542,19 +729,168 @@ for attempt = 1:80
 end
 end
 
+function stones = steppingStones(L)
+%STEPPINGSTONES  Pairs of sectors with no shared line that a player's body can bridge.
+%   56 units is the longest crossing a level is known to need: E3M4's running jump,
+%   which wd_move is tested on. The fall during a crossing is counted against the step.
+GAP = 56;
+stones = struct('from', {}, 'to', {}, 'between', {}, 'roundVia', {}, 'drop', {});
+seen = containers.Map('KeyType', 'char', 'ValueType', 'logical');
+xs = [L.lnX1, L.lnX1 + L.lnDX];
+ys = [L.lnY1, L.lnY1 + L.lnDY];
+
+% Sectors that meet at a corner: the way round it passes over one of the others.
+[~, ~, cornerId] = unique([xs(:), ys(:)], 'rows');
+nLines = numel(L.lnX1);
+atCorner = accumarray(cornerId, [1:nLines, 1:nLines]', [], @(x) {x});
+for c = 1:numel(atCorner)
+    lines = atCorner{c};
+    if numel(lines) < 3 || any(L.lnBlock(lines)), continue; end
+    secs = unique([L.lnSecA(lines); L.lnSecB(lines)]);
+    for f = secs'
+        for to = secs'
+            joined = (L.lnSecA(lines) == f & L.lnSecB(lines) == to) ...
+                | (L.lnSecA(lines) == to & L.lnSecB(lines) == f);
+            if f == to || any(joined), continue; end
+            stones(end + 1) = struct('from', f, 'to', to, 'between', [], ...
+                'roundVia', setdiff(secs, [f; to]), 'drop', 0); %#ok<AGROW>
+        end
+    end
+end
+
+% Ends find ledges at an angle. Middles find parallel ones, whose ends may be at walls.
+xs(:, 3) = L.lnX1 + L.lnDX / 2;
+ys(:, 3) = L.lnY1 + L.lnDY / 2;
+for i = 1:numel(L.lnX1)
+    for e = 1:3
+        px = xs(i, e); py = ys(i, e);
+        t = max(0, min(1, ((px - L.lnX1) .* L.lnDX + (py - L.lnY1) .* L.lnDY) ./ L.lnLen2));
+        cx = L.lnX1 + t .* L.lnDX;
+        cy = L.lnY1 + t .* L.lnDY;
+        d = hypot(cx - px, cy - py);
+        for j = find(d <= GAP & d > 0.5)'
+            addStone(px, py, cx(j), cy(j), d(j), i, j);
+            addStone(cx(j), cy(j), px, py, d(j), j, i);
+        end
+    end
+end
+
+    function addStone(ax, ay, bx, by, dist, lineA, lineB)
+        if L.lnBlock(lineA) || L.lnBlock(lineB), return; end
+        ux = (bx - ax) / dist; uy = (by - ay) / dist;
+        % The whole width of the body must pass, not just its centre.
+        for side = [-15 0 15]
+            if crossesSolid(L, ax - uy * side - ux, ay + ux * side - uy, ...
+                    bx - uy * side + ux, by + ux * side + uy)
+                return;
+            end
+        end
+        f = wd_sector(L, ax - ux, ay - uy);
+        to = wd_sector(L, bx + ux, by + uy);
+        if f == to || ~any([L.lnSecA(lineA), L.lnSecB(lineA)] == f) ...
+                || ~any([L.lnSecA(lineB), L.lnSecB(lineB)] == to)
+            return;
+        end
+        key = sprintf('%d_%d_%d', f, to, round(dist));
+        if isKey(seen, key), return; end
+        seen(key) = true;
+        m = arrayfun(@(w) wd_sector(L, ax + ux * w, ay + uy * w), 2:4:dist - 1);
+        stones(end + 1) = struct('from', f, 'to', to, 'between', setdiff(m, [f to]), ...
+            'roundVia', [], 'drop', fallWhileCrossing(dist)); %#ok<AGROW>
+    end
+end
+
+function h = fallWhileCrossing(gap)
+% The body rests on the ledge until it has fully left it, so only the part of the gap
+% wider than the body is in the air. A run covers 500/35 units a tic and a fall drops
+% 2 units in its first tic and one more in each tic after that, as in wd_move.
+tics = ceil(max(0, gap - 32) / (500 / 35));
+h = sum(2:(1 + tics)) * (tics > 0);
+end
+
+function tf = crossesSolid(L, ax, ay, bx, by)
+mx = bx - ax; my = by - ay;
+qx = L.lnX1 - ax; qy = L.lnY1 - ay;
+den = mx * L.lnDY - my * L.lnDX;
+s = (qx .* L.lnDY - qy .* L.lnDX) ./ den;
+u = (qx * my - qy * mx) ./ den;
+tf = any(L.lnBlock & den ~= 0 & s > 1e-3 & s < 1 - 1e-3 & u >= 0 & u <= 1);
+end
+
+function [tf, q] = pressable(L, k, reached)
+%PRESSABLE  Can a player in a reached sector press line K? Follows wd_specials' pressUse.
+%   Q is a spot to press it from, facing the line.
+RANGE = 64; RADIUS = 16;
+tf = false; q = [];
+midX = L.lnX1 + L.lnDX / 2;
+midY = L.lnY1 + L.lnDY / 2;
+lengths = sqrt(L.lnLen2);
+near = find(hypot(midX - midX(k), midY - midY(k)) <= RANGE + RADIUS + (lengths + lengths(k)) / 2 ...
+    & (reached(L.lnSecA) | reachedB(reached, L.lnSecB)));
+for along = [0.25 0.5 0.75]
+    tx = L.lnX1(k) + along * L.lnDX(k);
+    ty = L.lnY1(k) + along * L.lnDY(k);
+    for j = near'
+        t = max(0, min(1, ((tx - L.lnX1(j)) * L.lnDX(j) + (ty - L.lnY1(j)) * L.lnDY(j)) / L.lnLen2(j)));
+        cx = L.lnX1(j) + t * L.lnDX(j);
+        cy = L.lnY1(j) + t * L.lnDY(j);
+        for side = [-1 1]
+            px = cx + side * RADIUS * L.lnDY(j) / lengths(j);
+            py = cy - side * RADIUS * L.lnDX(j) / lengths(j);
+            onFront = (px - L.lnX1(k)) * L.lnDY(k) - (py - L.lnY1(k)) * L.lnDX(k) > 0;
+            if onFront && hypot(tx - px, ty - py) <= RANGE && reached(wd_sector(L, px, py)) ...
+                    && rayReaches(L, k, px, py, tx, ty)
+                tf = true;
+                q = struct('x', px, 'y', py, 'ang', atan2(ty - py, tx - px));
+                q.z = L.secFloor(wd_sector(L, px, py)) + 41;
+                return;
+            end
+        end
+    end
+end
+end
+
+function tf = rayReaches(L, k, px, py, tx, ty)
+dx = tx - px; dy = ty - py;
+ax = L.lnX1 - px; ay = L.lnY1 - py;
+den = dx * L.lnDY - dy * L.lnDX;
+along = (ax .* L.lnDY - ay .* L.lnDX) ./ den;
+across = (ax * dy - ay * dx) ./ den;
+hit = find(den ~= 0 & along >= 0 & along <= 1 & across >= 0 & across <= 1);
+[~, order] = sort(along(hit));
+tf = false;
+for ln = hit(order)'
+    if ln == k, tf = true; return; end
+    if L.lnSpecial(ln) ~= 0 || L.lnSecB(ln) == 0 || L.lnGap(ln) <= 0, return; end
+end
+end
+
 function ok = canTouch(L, x, y, sec, reached, floorLow, floorHigh)
-% Items are picked up by touch, up to 36 units away and 56 units above the feet, so
-% a key on a pedestal counts when a reached sector borders it closely enough.
+% Items are picked up by touch: within 36 units along each axis, up to 56 units above
+% the feet and 8 below. The square reaches further across a diagonal ledge than a
+% circle would, and E1M7's yellow key needs that. Spots are tried on a coarse grid.
 ok = reached(sec);
 if ok, return; end
-for k = find(L.lnSecA == sec | L.lnSecB == sec)'
-    other = L.lnSecA(k) + L.lnSecB(k) - sec;
-    if other == 0 || ~reached(other), continue; end
-    t = max(0, min(1, ((x - L.lnX1(k)) * L.lnDX(k) + (y - L.lnY1(k)) * L.lnDY(k)) / L.lnLen2(k)));
-    near = hypot(L.lnX1(k) + t * L.lnDX(k) - x, L.lnY1(k) + t * L.lnDY(k) - y) < 36;
-    if near && floorLow(sec) - floorHigh(other) <= 56
-        ok = true;
-        return;
+reachX = L.lnX1 + L.lnDX / 2 - x;
+reachY = L.lnY1 + L.lnDY / 2 - y;
+nearby = find(hypot(reachX, reachY) < 60 + sqrt(L.lnLen2) / 2);
+maxFloor = floorLow(L.lnSecA(nearby));
+two = L.lnSecB(nearby) > 0;
+maxFloor(two) = max(maxFloor(two), floorLow(L.lnSecB(nearby(two))));
+for dx = -35:5:35
+    for dy = -35:5:35
+        px = x + dx; py = y + dy;
+        s = wd_sector(L, px, py);
+        if ~reached(s) || floorLow(sec) - floorHigh(s) > 56 || floorHigh(sec) - floorLow(s) < -8
+            continue;
+        end
+        t = max(0, min(1, ((px - L.lnX1(nearby)) .* L.lnDX(nearby) + (py - L.lnY1(nearby)) .* L.lnDY(nearby)) ./ L.lnLen2(nearby)));
+        d = hypot(L.lnX1(nearby) + t .* L.lnDX(nearby) - px, L.lnY1(nearby) + t .* L.lnDY(nearby) - py);
+        wall = L.lnBlock(nearby) | maxFloor - floorHigh(s) > 24;
+        if ~any(d < 16 & wall)
+            ok = true;
+            return;
+        end
     end
 end
 end

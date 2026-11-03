@@ -4,10 +4,16 @@ function p = wd_move(L, p, in, dt)
 %   than 56 units block, matching Doom's movement limits. Moving sectors can
 %   leave the player overlapping a line, so a line only blocks a move that
 %   would bring the player closer to it.
+%
+%   As in Doom, a step is measured from the feet, and the body rests on the highest
+%   floor it overlaps. Some levels need this: E3M2 crosses a gap barely wider than
+%   the player from one ledge to the next. A fall starts slowly for the same reason.
 RADIUS = 16; EYE = 41; STEP = 24; HEIGHT = 56;
+GRAVITY = 1225; FALL_START = 35;              % 1 unit per tic^2, 1 unit per tic
 
 p.ang = p.ang - in.turn * 2.6 * dt;
 spd = 280 + 220 * in.run;
+old2 = dist2(p.x, p.y);
 if in.fwd ~= 0 || in.strafe ~= 0
     fx = cos(p.ang); fy = sin(p.ang);
     vx = in.fwd * fx + in.strafe * fy;
@@ -15,8 +21,7 @@ if in.fwd ~= 0 || in.strafe ~= 0
     nv = hypot(vx, vy);
     dx = vx / nv * spd * dt;
     dy = vy / nv * spd * dt;
-    curFloor = L.secFloor(wd_sector(L, p.x, p.y));
-    old2 = dist2(p.x, p.y);
+    curFloor = max(restingFloor(p.x, p.y, old2), p.z - EYE);
     if ~blocked(p.x + dx, p.y + dy)
         p.x = p.x + dx; p.y = p.y + dy;
     elseif ~blocked(p.x + dx, p.y)
@@ -27,13 +32,36 @@ if in.fwd ~= 0 || in.strafe ~= 0
 end
 
 sec = wd_sector(L, p.x, p.y);
-target = L.secFloor(sec) + EYE;
+target = restingFloor(p.x, p.y, dist2(p.x, p.y)) + EYE;
+% A player standing in a sector stays on its floor when that floor moves down.
+riding = isfield(p, 'standingIn') && p.standingIn == sec;
+if ~isfield(p, 'fallSpeed'), p.fallSpeed = FALL_START; end
 if p.z < target
     p.z = min(target, p.z + 300 * dt);        % climb steps and ride lifts
+elseif riding
+    p.z = target;
 else
-    p.z = max(target, p.z - 300 * dt);        % fall
+    p.fallSpeed = p.fallSpeed + GRAVITY * dt;
+    p.z = max(target, p.z - p.fallSpeed * dt);
+end
+if p.z == target
+    p.fallSpeed = FALL_START;
+end
+% Resting on a ledge beside the sector does not count as standing on its floor.
+if p.z == L.secFloor(sec) + EYE
+    p.standingIn = sec;
+else
+    p.standingIn = 0;
 end
 p.z = min(p.z, L.secCeil(sec) - 4);
+
+    function f = restingFloor(x, y, d2)
+        % Doom skips lines the body cannot pass. Floors too high to step on are
+        % skipped too, because a moving sector may have just risen next to the player.
+        f = L.secFloor(wd_sector(L, x, y));
+        touching = d2 < RADIUS^2 & ~L.lnBlock & L.lnMaxFloor - (p.z - EYE) <= STEP;
+        if any(touching), f = max(f, max(L.lnMaxFloor(touching))); end
+    end
 
     function d2 = dist2(x, y)
         t = max(0, min(1, ((x - L.lnX1) .* L.lnDX + (y - L.lnY1) .* L.lnDY) ./ L.lnLen2));

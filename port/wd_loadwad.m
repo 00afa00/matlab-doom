@@ -9,6 +9,8 @@ assert(fid > 0, 'wd_loadwad:open', 'Cannot open WAD: %s', wadPath);
 b = fread(fid, inf, '*uint8');
 fclose(fid);
 
+assert(numel(b) >= 12, 'wd_loadwad:size', ...
+    'WAD file is too small (%d bytes), it may be an incomplete copy: %s', numel(b), wadPath);
 magic = char(b(1:4)');
 assert(any(strcmp(magic, {'IWAD', 'PWAD'})), 'wd_loadwad:magic', 'Not a WAD file.');
 nLumps = double(typecast(b(5:8), 'int32'));
