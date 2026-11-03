@@ -22,6 +22,29 @@ names = {'type','spr','hp','speed','r','h','pain','fly','idle','walk','walkTics'
     'melee','meleeAt','missile','missileAt','painF','death','attack','proj','meleeDmg','bullets'};
 I.mon = cell2struct(rows, names, 2);
 I.monTypes = [I.mon.type]';
+
+%% Monster sounds, one row for each monster above, in the same order
+%   sight                                attack      melee       pain        death
+sounds = {
+ {'DSPOSIT1','DSPOSIT2','DSPOSIT3'}      'DSPISTOL'  ''          'DSPOPAIN'  {'DSPODTH1','DSPODTH2','DSPODTH3'}
+ {'DSPOSIT1','DSPOSIT2','DSPOSIT3'}      'DSSHOTGN'  ''          'DSPOPAIN'  {'DSPODTH1','DSPODTH2','DSPODTH3'}
+ {'DSBGSIT1','DSBGSIT2'}                 'DSFIRSHT'  'DSCLAW'    'DSPOPAIN'  {'DSBGDTH1','DSBGDTH2'}
+ 'DSSGTSIT'                              ''          'DSSGTATK'  'DSDMPAIN'  'DSSGTDTH'
+ 'DSSGTSIT'                              ''          'DSSGTATK'  'DSDMPAIN'  'DSSGTDTH'
+ ''                                      'DSSKLATK'  ''          'DSDMPAIN'  'DSFIRXPL'
+ 'DSCACSIT'                              'DSFIRSHT'  'DSCLAW'    'DSDMPAIN'  'DSCACDTH'
+ 'DSBRSSIT'                              'DSFIRSHT'  'DSCLAW'    'DSDMPAIN'  'DSBRSDTH'
+ 'DSCYBSIT'                              'DSRLAUNC'  ''          'DSDMPAIN'  'DSCYBDTH'
+ 'DSSPISIT'                              'DSSHOTGN'  ''          'DSDMPAIN'  'DSSPIDTH'
+ ''                                      ''          ''          ''          'DSBAREXP'
+};
+for k = 1:numel(I.mon)
+    I.mon(k).sndSee = sounds{k, 1};
+    I.mon(k).sndAttack = sounds{k, 2};
+    I.mon(k).sndMelee = sounds{k, 3};
+    I.mon(k).sndPain = sounds{k, 4};
+    I.mon(k).sndDeath = sounds{k, 5};
+end
 I.barrelType = 2035;
 I.spectreType = 58;
 I.immuneToSplash = [16 7];                  % cyberdemon and spider mastermind
@@ -41,6 +64,7 @@ rows = {
 names = {'spr','fly','boomSpr','boom','speed','dmg','splash','r','h','boomTics'};
 I.proj = cell2struct(rows, names, 2);
 I.PUFF = 7; I.BLOOD = 8; I.ROCKET = 4; I.PLASMA = 5; I.BFG = 6;
+I.boomSfx = {'DSFIRXPL', 'DSFIRXPL', 'DSFIRXPL', 'DSBAREXP', 'DSFIRXPL', 'DSRXPLOD', '', ''};
 
 %% Items.  kind: 1 ammo(type,amount) 2 weapon(index,ammo) 3 health(amount,cap)
 %   4 armor(class,points) 5 armor bonus 6 soul sphere 7 megasphere 8 backpack
@@ -107,6 +131,7 @@ rows = {
 names = {'gun','ready','fire','tics','shotAt','flash','flashF','flashT','ammo','per'};
 I.weap = cell2struct(rows, names, 2);
 I.slotOrder = {[2 1], 3, 4, 5, 6, 7, 8};    % key 1 cycles chainsaw and fist
+I.weapSfx = {'DSPUNCH', 'DSSAWFUL', 'DSPISTOL', 'DSSHOTGN', 'DSPISTOL', 'DSRLAUNC', 'DSPLASMA', 'DSBFG'};
 
 %% Floors that hurt: sector special, damage every 32 tics
 I.hurtFloors = [7 5; 5 10; 4 20; 11 20; 16 20];

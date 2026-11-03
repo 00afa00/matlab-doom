@@ -87,6 +87,7 @@ if rule.key > 0 && ~W.keys(rule.key)
     names = {'BLUE', 'YELLOW', 'RED'};
     W.msg = sprintf('YOU NEED A %s KEY', names{rule.key});
     W.msgT = 2.5;
+    W = addSfx(W, 'DSNOWAY');
     return;
 end
 
@@ -101,6 +102,7 @@ switch rule.action
         if ~isempty(dest)
             p.x = dest(1); p.y = dest(2); p.ang = dest(3);
             p.z = L.secFloor(wd_sector(L, p.x, p.y)) + 41;
+            W = addSfx(W, 'DSTELEPT');
         end
     case 'teleport_monster'
         return;                             % done in the monster's own move
@@ -114,6 +116,7 @@ end
 isSwitch = strcmp(rule.trigger, 'switch');
 if (isSwitch && started) || strcmp(rule.trigger, 'shoot')
     [L, W] = flipSwitch(L, W, ln, ~rule.once);
+    W = addSfx(W, 'DSSWTCHN', L.lnX1(ln) + L.lnDX(ln) / 2, L.lnY1(ln) + L.lnDY(ln) / 2);
 end
 if rule.once && (started || ~isSwitch)
     L.lnSpecial(ln) = 0;
@@ -241,6 +244,37 @@ switch rule.action
         error('wd_specials:rule', 'No code for action %s.', rule.action);
 end
 W.movers(end + 1) = wd_newmover(s, part, steps, rule.speed, loop, crush, reopen);
+W = moverStartSound(L, W, W.movers(end));
+end
+
+%% ======================= sounds =======================
+function W = addSfx(W, name, x, y)
+% The queue is emptied by the main loop. Tests never empty it, so it is kept short.
+if nargin < 3, x = []; y = []; end
+if size(W.sfx, 1) < 32, W.sfx(end + 1, :) = {name, x, y}; end
+end
+
+function W = moverStartSound(L, W, m)
+if m.crush, return; end
+[x, y] = sectorSpot(L, m.sec);
+if strcmp(m.part, 'ceil')
+    if m.steps(1, 1) >= L.secCeil(m.sec)
+        names = {'DSDOROPN', 'DSBDOPN'};
+    else
+        names = {'DSDORCLS', 'DSBDCLS'};
+    end
+    W = addSfx(W, names{1 + (m.speed >= 280)}, x, y);
+elseif size(m.plan, 1) == 2
+    W = addSfx(W, 'DSPSTART', x, y);        % lifts and platforms go there and back
+else
+    W = addSfx(W, 'DSSTNMOV', x, y);
+end
+end
+
+function [x, y] = sectorSpot(L, s)
+k = L.lnSecA == s | L.lnSecB == s;
+x = mean(L.lnX1(k));
+y = mean(L.lnY1(k));
 end
 
 function [L, W] = changeFloor(L, W, s, ln, rule)
@@ -338,6 +372,7 @@ for i = 1:numel(W.movers)
     m = W.movers(i);
     if m.timer > 0
         m.timer = m.timer - dt;
+        if m.timer <= 0 && ~isempty(m.steps), W = moverStartSound(L, W, m); end
         W.movers(i) = m;
         continue;
     end
@@ -369,6 +404,10 @@ for i = 1:numel(W.movers)
 
     if isCeil, L.secCeil(m.sec) = newH; else, L.secFloor(m.sec) = newH; end
     if newH == target
+        if ~isCeil && size(m.plan, 1) == 2
+            [sx, sy] = sectorSpot(L, m.sec);
+            W = addSfx(W, 'DSPSTOP', sx, sy);
+        end
         m.timer = m.steps(1, 2);
         m.steps(1, :) = [];
         if isempty(m.steps)

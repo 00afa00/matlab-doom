@@ -83,6 +83,19 @@ L.missiles = M;
         p.bobPhase = p.bobPhase + 0.18;
     end
 
+    function sfx(name, x, y)
+        % NAME may be a list to choose from. No random numbers: a sound must not change
+        % how the game plays, and the tests rely on their random sequence.
+        if isempty(name), return; end
+        if nargin < 2, x = []; y = []; end
+        if iscell(name), name = name{mod(frameCount(), numel(name)) + 1}; end
+        if size(W.sfx, 1) < 32, W.sfx(end + 1, :) = {name, x, y}; end
+    end
+
+    function n = frameCount()
+        n = sum(T.tic(:) > 0) + numel(M.x);
+    end
+
     function msg(text)
         W.msg = text;
         W.msgT = 2.5;
@@ -199,6 +212,7 @@ L.missiles = M;
         if wp.ammo > 0
             p.ammo(wp.ammo) = p.ammo(wp.ammo) - wp.per;
         end
+        sfx(I.weapSfx{p.w});
         if ~isempty(wp.flashF)
             p.flashIdx = 1;
             p.flashTic = wp.flashT(1);
@@ -342,6 +356,9 @@ L.missiles = M;
         if p.hp <= 0
             p.hp = 0;
             p.dead = true;
+            sfx('DSPLDETH');
+        else
+            sfx('DSPLPAIN');
         end
     end
 
@@ -412,6 +429,13 @@ L.missiles = M;
         end
         p.bonus = min(36, p.bonus + 6);
         msg(I.itemMsg{q});
+        if kind == 2
+            sfx('DSWPNUP');
+        elseif any(kind == [6 7 9 10 13])
+            sfx('DSGETPOW');
+        else
+            sfx('DSITEMUP');
+        end
     end
 
     function removeThings(mask)
@@ -545,6 +569,7 @@ L.missiles = M;
     end
 
     function explode(i, pj, x, y, z)
+        sfx(I.boomSfx{M.kind(i)}, x, y);
         M.x(i) = x; M.y(i) = y; M.z(i) = z;
         M.vx(i) = 0; M.vy(i) = 0; M.vz(i) = 0;
         M.st(i) = 2; M.idx(i) = 1; M.tic(i) = pj.boomTics;
@@ -664,6 +689,7 @@ L.missiles = M;
                 if lookForPlayer(i, info)
                     T.st(i) = 2; T.idx(i) = 1; T.tic(i) = 1;
                     T.reaction(i) = 8;
+                    sfx(info.sndSee, T.x(i), T.y(i));
                 end
             case 2                                        % chasing
                 chase(i, info);
@@ -930,6 +956,7 @@ L.missiles = M;
 
     function meleeHit(i, info)
         d = hypot(p.x - T.x(i), p.y - T.y(i));
+        sfx(info.sndMelee, T.x(i), T.y(i));
         if d < 64 + PLAYER_R && ~p.dead
             hurtPlayer((1 + floor(rand * info.meleeDmg(2))) * info.meleeDmg(1));
         end
@@ -937,6 +964,7 @@ L.missiles = M;
 
     function rangedAttack(i, info)
         if p.dead, return; end
+        sfx(info.sndAttack, T.x(i), T.y(i));
         bz = L.secFloor(T.sec(i));
         if ~isnan(T.z(i)), bz = T.z(i); end
         z = bz + 32;
@@ -994,6 +1022,7 @@ L.missiles = M;
             if rand * 256 < info.pain && ~isempty(info.painF)
                 T.st(i) = 5; T.tic(i) = 6;
                 T.fr(i) = info.painF(1) - 'A' + 1;
+                sfx(info.sndPain, T.x(i), T.y(i));
             elseif T.st(i) == 1
                 T.st(i) = 2; T.tic(i) = 1;
             end
@@ -1002,6 +1031,7 @@ L.missiles = M;
 
     function killThing(i)
         info = I.mon(T.mon(i));
+        sfx(info.sndDeath, T.x(i), T.y(i));
         T.hp(i) = 0;
         T.idx(i) = 1;
         T.tic(i) = 5;

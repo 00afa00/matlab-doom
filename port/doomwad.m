@@ -7,7 +7,7 @@ function result = doomwad(mapName, wadPath, testFrames, testExitAt)
 %   Controls: W/S or Up/Down move, A/D strafe, Left/Right or Q/E turn, Shift run,
 %             Ctrl, F or left mouse button fire, 1-7 choose a weapon,
 %             Space opens doors, presses switches and continues after a level or
-%             a death, Esc quit.
+%             a death, M music on or off, Esc quit.
 %
 %   r = doomwad(map, wad, N, exitAt) runs N frames with scripted input for tests,
 %   with an unkillable player and every monster awake. If exitAt > 0, the level
@@ -30,6 +30,14 @@ L = L0; world = wd_newworld(); totalKills = 0;
 startLevel();
 p = newPlayer();
 
+audio = wd_sound('none', []);
+if ~testMode
+    audio = wd_sound('init', [], wadPath);
+    audio = wd_sound('music', audio, mapName);
+end
+% Also runs if the game errors. The Java objects in this copy are the ones in use.
+stopSoundOnExit = onCleanup(@() wd_sound('close', audio)); %#ok<NASGU>
+
 [fig, im, hInfo, hMsg] = openWindow();
 shownMsg = ''; shownPal = 0;
 
@@ -50,6 +58,8 @@ while running && ishandle(fig)
     else
         updateGame(dt);
     end
+    audio = wd_sound('play', audio, world.sfx, p);
+    world.sfx = cell(0, 3);
     timing.logic = timing.logic + toc(t);
 
     t = tic;
@@ -115,6 +125,7 @@ if ishandle(fig), delete(fig); end
         mapName = next;
         L0 = loaded;
         startLevel();
+        audio = wd_sound('music', audio, mapName);
         if p.dead
             p = newPlayer();
         else
@@ -226,6 +237,7 @@ if ishandle(fig), delete(fig); end
     function onKeyDown(~, ev)
         k = ev.Key;
         if strcmp(k, 'escape'), running = false; end
+        if strcmp(k, 'm'), audio = wd_sound('toggleMusic', audio); end
         if strcmp(k, 'space') && ~down('space'), usePressed = true; end
         if numel(k) == 1 && k >= '1' && k <= '7', slotPressed = k - '0'; end
         if isvarname(k), keys.(k) = true; end

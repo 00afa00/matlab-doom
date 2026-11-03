@@ -21,6 +21,7 @@ doomwad('E1M1', 'C:\yol\DOOM.WAD')   % kendi WAD dosyan
 | Ctrl, F veya sol fare tuşu | ateş |
 | 1-7 | silah seçimi |
 | Space | kapı, düğme, bölüm sonu ve ölünce devam |
+| M | müziği aç, kapat |
 | Esc | çıkış |
 
 ## Klasörler
@@ -45,6 +46,7 @@ matlab-doom/
 | `wd_move.m` | Oyuncu hareketi ve çarpışma |
 | `wd_specials.m` | Haritanın yaptıkları: kapı, asansör, zemin, ışınlanma, çıkış |
 | `wd_combat.m` | Silahlar, eşya toplama, mermiler, canavarlar, hasar |
+| `wd_sound.m`, `wd_soundlumps.m` | Ses efektleri ve müzik |
 | `wd_nextmap.m` | Sıradaki harita |
 | `wd_newworld.m`, `wd_newmover.m` | Bölüm durumu ve hareketli sektör tanımı |
 | `wd_sector.m`, `wd_linegeom.m`, `wd_crossed.m`, `wd_teledest.m` | Küçük yardımcılar |
@@ -60,11 +62,13 @@ wd_selftest      % harita yükleme, görüntü, duvardan geçmeme
 wd_doortest      % kapı, asansör, anahtar, düğme
 wd_combattest    % silah, eşya, canavar, hasar
 wd_maptest       % çıkış, zemin, ışınlanma, hasar veren zemin, bölüm bitirilebilirliği
+wd_soundtest     % ses verisi, oyunun istediği sesler, çalmayı başlatma
+wd_playtest      % bot haritaları baştan oynar: yavaştır, harita başına dakikalar sürer
 ```
 
 ## Henüz olmayanlar
 
-- Ses ve müzik
+- Efektlerde sağ-sol ayrımı (ses mesafeyle kısılır, ama yönü yok)
 - Hareketli duvar dokuları ve ışık efektleri
 - Canavarların birbirine karşı dönmesi ve parçalanarak ölme
 - Görünmezlik, harita ve ışık güçlendirmelerinin etkisi

@@ -20,11 +20,24 @@ yalnızca koddan ve test çıktısından doğrulanmış bilgilerdir.
 
 ## Açık konular
 
-### 1. Haritaların baştan sona oynanışı doğrulanmadı
+### 1. Haritaların baştan sona oynanışı çoğunlukla doğrulanmadı
 
 `wd_maptest` her 36 haritada çıkışa bir yol buluyor ve bulamazsa test kalıyor. Ama bu denetim iyimser:
-canavarları yok sayıyor ve kritik geçişleri tek tek sınıyor. Hiçbir harita başlangıçtan çıkışa kadar
-oynatılmadı. Sıradaki doğal adım, oyuncuyu gerçek hareket koduyla çıkışa yürüten otomatik bir test.
+canavarları yok sayıyor ve kritik geçişleri tek tek sınıyor.
+
+`port/tests/wd_playtest.m` oyuncuyu yalnızca gerçek oyun çağrılarıyla kare kare yürüten bir bot. İlk tam
+çalıştırmada (harita başına 400 sn sınırı, canavarsız, oyuncu ölümsüz):
+
+| Sonuç | Harita | Hangileri |
+|---|---|---|
+| Çıkışa yürüdü | 3 | E1M1, E1M8, E3M1 |
+| Boss kuralı bitirdi, yürümedi | 2 | E2M8, E3M8 |
+| Takıldı veya süresi doldu | 31 | Geri kalanı |
+
+Bu 31 harita oyun hatası anlamına gelmiyor, nedenleri henüz incelenmedi. Görülen bot sorunları: aramanın
+yavaş olması, bazı haritalarda hareketli sektörleri beklerken oyun saatinde binlerce saniye harcaması
+(ör. E4M4), ve tek bir arama yönüyle kaçırılan hassas geçişler. E2M8 ve E3M8 ilk çalıştırmada yanlışlıkla
+`exit` yazıyordu, düzeltildi ama düzeltmeden sonra tüm liste yeniden çalıştırılmadı.
 
 Çözülen sekiz harita:
 
@@ -68,11 +81,13 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 
 ## Sıradaki adımlar
 
-1. Başlangıçtan çıkışa otomatik oynatma testi.
-2. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. Önce `oyna E2M6`.
-3. Doom'da hızlanma var, bizde hız anında tam değerine çıkıyor. Atlama öncesi kısa koşu mesafeleri Doom'da
+1. Sesi kulakla kontrol etmek: `oyna E1M1`. Test yalnızca çalmanın başladığını ölçüyor, sesi duyamıyor.
+2. `wd_playtest`: takılan haritaları incelemek, önce botun sınırlarını gidermek (E3M6, E4M6 ve E1M2 gibi
+   hızlı takılanlardan başlayarak), sonra kalan oyun hatalarını ayırmak.
+3. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. `oyna E2M6`.
+4. Doom'da hızlanma var, bizde hız anında tam değerine çıkıyor. Atlama öncesi kısa koşu mesafeleri Doom'da
    daha zor olabilir, bizde bu fark ölçülmedi.
-4. Özellik 48 (hareketli duvar): en yaygın eksik, 20 haritada görünüyor.
+5. Özellik 48 (hareketli duvar): en yaygın eksik, 20 haritada görünüyor.
 
 ## Depo notları
 
@@ -102,3 +117,7 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   duvar kontrolü de değişti: eski hali ortak çizgisiz sektöre geçişi hata sayıyordu, yenisi geçilemez çizgileri ve
   24 birimden yüksek basamakları doğrudan sınıyor (çarpışması kapatılmış kopyada 10. adımda yakaladı). Kare
   hızı ölçümü: E2M6 hendeği 15-60 kare/sn arası 17'de 17. Dört test takımı geçiyor. Elle oynanarak denenmedi.
+- **2026-11-03:** Ses ve müzik eklendi. Efektler ve MIDI müzik WAD'dan okunuyor, MATLAB'in Java'sı ile çalıyor
+  (toolbox gerekmiyor); Java sesi yoksa oyun sessiz çalışır. Oyun ses isteklerini `W.sfx` kuyruğuna yazıyor, ana
+  döngü boşaltıyor. Ses başlatma medyan 0,27 ms, nadiren 236 ms'ye kadar sıçrıyor. MATLAB Online'da denenmedi. Sesler
+  kulakla dinlenmedi. Ayrıca `wd_playtest` eklendi.
