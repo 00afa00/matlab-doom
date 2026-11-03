@@ -1,0 +1,6 @@
+*.asv
+*.m~
+*.autosave
+*.mex*
+slprj/
+*.png

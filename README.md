@@ -1,0 +1,71 @@
+# MATLAB DOOM
+
+Doom biçimindeki WAD dosyalarını saf MATLAB ile oynatan bir motor. Toolbox gerekmez.
+Varsayılan oyun verisi Freedoom 0.13.0'dır, lisansı `wad/FREEDOOM-COPYING.txt` içindedir.
+
+## Çalıştırma
+
+```matlab
+cd C:\Users\afaru\matlab-doom\port
+doomwad                              % E1M1'den başlar
+doomwad('E2M2')                      % başka bir harita
+doomwad('E1M1', 'C:\yol\DOOM.WAD')   % kendi WAD dosyan
+```
+
+| Tuş | İşlev |
+|---|---|
+| W/S veya Yukarı/Aşağı | ileri, geri |
+| A/D | yan yürüme |
+| Sol/Sağ veya Q/E | dönme |
+| Shift | koşma |
+| Ctrl, F veya sol fare tuşu | ateş |
+| 1-7 | silah seçimi |
+| Space | kapı, düğme, bölüm sonu ve ölünce devam |
+| Esc | çıkış |
+
+## Klasörler
+
+```
+matlab-doom/
+  wad/          oyun verisi
+  port/         oyunun kendisi
+    tests/      testler
+  raycaster/    ilk denememiz olan bağımsız küçük oyun (doom.m)
+```
+
+## Kod nerede
+
+| Dosya | Görev |
+|---|---|
+| `doomwad.m` | Pencere, klavye, ana döngü, bölüm geçişi |
+| `wd_info.m` | Tüm oyun kuralları tablo halinde: canavar, silah, eşya, harita çizgileri |
+| `wd_loadwad.m` | WAD okuyucu: harita, doku, sprite, palet |
+| `wd_render.m` | 3B görüntü |
+| `wd_hud.m` | Silah görüntüsü ve durum çubuğu |
+| `wd_move.m` | Oyuncu hareketi ve çarpışma |
+| `wd_specials.m` | Haritanın yaptıkları: kapı, asansör, zemin, ışınlanma, çıkış |
+| `wd_combat.m` | Silahlar, eşya toplama, mermiler, canavarlar, hasar |
+| `wd_nextmap.m` | Sıradaki harita |
+| `wd_newworld.m`, `wd_newmover.m` | Bölüm durumu ve hareketli sektör tanımı |
+| `wd_sector.m`, `wd_linegeom.m`, `wd_crossed.m`, `wd_teledest.m` | Küçük yardımcılar |
+
+Yeni bir kural eklemek için önce `wd_info.m` dosyasına bakın. Çoğu değişiklik orada bir
+satırdır. Örneğin bir çizginin ne yaptığı tek satırla tanımlanır.
+
+## Testler
+
+```matlab
+cd C:\Users\afaru\matlab-doom\port\tests
+wd_selftest      % harita yükleme, görüntü, duvardan geçmeme
+wd_doortest      % kapı, asansör, anahtar, düğme
+wd_combattest    % silah, eşya, canavar, hasar
+wd_maptest       % çıkış, zemin, ışınlanma, hasar veren zemin, bölüm bitirilebilirliği
+```
+
+## Henüz olmayanlar
+
+- Ses ve müzik
+- Hareketli duvar dokuları ve ışık efektleri
+- Canavarların birbirine karşı dönmesi ve parçalanarak ölme
+- Görünmezlik, harita ve ışık güçlendirmelerinin etkisi
+- Nadir çizgiler: 9, 30, 96 ve 141
