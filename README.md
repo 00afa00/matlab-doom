@@ -7,22 +7,30 @@ Varsayılan oyun verisi Freedoom 0.13.0'dır, lisansı `wad/FREEDOOM-COPYING.txt
 
 ```matlab
 cd C:\Users\afaru\matlab-doom\port
-doomwad                              % E1M1'den başlar
-doomwad('E2M2')                      % başka bir harita
-doomwad('E1M1', 'C:\yol\DOOM.WAD')   % kendi WAD dosyan
+doomwad                              % başlık ekranı ve menü
+doomwad('E2M2')                      % menüsüz, orta zorlukta bir harita
+doomwad('', 'C:\yol\DOOM.WAD')       % kendi WAD dosyan, menüyle
 ```
+
+Windows'ta `oyna.bat` çift tıklanarak da açılır. `oyna E2M2` doğrudan o haritayı başlatır.
 
 | Tuş | İşlev |
 |---|---|
 | W/S veya Yukarı/Aşağı | ileri, geri |
 | A/D | yan yürüme |
 | Sol/Sağ veya Q/E | dönme |
+| Fare | dönme: pencereye bir kez tıkla, Esc veya Alt fareyi geri verir |
 | Shift | koşma |
 | Ctrl, F veya sol fare tuşu | ateş |
 | 1-7 | silah seçimi |
 | Space | kapı, düğme, bölüm sonu ve ölünce devam |
+| Tab veya H | harita ekranı |
+| + / - | haritayı yakınlaştır, uzaklaştır |
 | M | müziği aç, kapat |
-| Esc | çıkış |
+| Esc | menü ve duraklatma |
+
+Menüden yeni oyun, zorluk seçimi, kaydetme, yükleme ve çıkış yapılır. Kayıtlar `saves/`
+klasörüne yazılır ve yalnızca yapıldıkları WAD dosyasıyla açılır.
 
 ## Klasörler
 
@@ -31,6 +39,7 @@ matlab-doom/
   wad/          oyun verisi
   port/         oyunun kendisi
     tests/      testler
+  saves/        kayıtlı oyunlar, ilk kayıtta oluşur
   raycaster/    ilk denememiz olan bağımsız küçük oyun (doom.m)
 ```
 
@@ -38,9 +47,16 @@ matlab-doom/
 
 | Dosya | Görev |
 |---|---|
-| `doomwad.m` | Pencere, klavye, ana döngü, bölüm geçişi |
+| `doomwad.m` | Pencere, klavye, fare, ana döngü, menü işlemleri, bölüm geçişi |
 | `wd_info.m` | Tüm oyun kuralları tablo halinde: canavar, silah, eşya, harita çizgileri |
 | `wd_loadwad.m` | WAD okuyucu: harita, doku, sprite, palet |
+| `wd_loadpics.m`, `wd_decodepatch.m` | Menü ve bölüm sonu görselleri, resim çözme |
+| `wd_anim.m` | Kendiliğinden değişenler: hareketli dokular, sektör ışıkları, kayan duvarlar |
+| `wd_menu.m` | Menü sayfaları, tuşları ve çizimi |
+| `wd_intermission.m` | Bölüm sonu sonuçları ve sıradaki bölüm ekranı |
+| `wd_automap.m` | Harita ekranı |
+| `wd_savegame.m` | Kaydetme ve yükleme |
+| `wd_blit.m`, `wd_text.m` | Ekrana resim ve yazı çizme |
 | `wd_render.m` | 3B görüntü |
 | `wd_hud.m` | Silah görüntüsü ve durum çubuğu |
 | `wd_move.m` | Oyuncu hareketi ve çarpışma |
@@ -63,13 +79,17 @@ wd_doortest      % kapı, asansör, anahtar, düğme
 wd_combattest    % silah, eşya, canavar, hasar
 wd_maptest       % çıkış, zemin, ışınlanma, hasar veren zemin, bölüm bitirilebilirliği
 wd_soundtest     % ses verisi, oyunun istediği sesler, çalmayı başlatma
+wd_gametest      % animasyon, ışık, canavar kavgası, zorluk, menü, harita, kayıt, tuşlarla tüm akış
 wd_playtest      % bot haritaları baştan oynar: yavaştır, harita başına dakikalar sürer
 ```
 
 ## Henüz olmayanlar
 
 - Efektlerde sağ-sol ayrımı (ses mesafeyle kısılır, ama yönü yok)
-- Hareketli duvar dokuları ve ışık efektleri
-- Canavarların birbirine karşı dönmesi ve parçalanarak ölme
-- Görünmezlik, harita ve ışık güçlendirmelerinin etkisi
+- Parçalanarak ölme
+- Görünmezlik ve ışık güçlendirmelerinin etkisi
+- Durum çubuğundaki yüzün bakınması, acı çekmesi ve sırıtması
+- Ekran erime geçişi, bölüm hikâye yazıları, oyun sonu ekranı
+- Hile kodları, demo kaydı, çok oyunculu oyun
+- Doom 2 silahı ve canavarları
 - Nadir çizgiler: 9, 30, 96 ve 141

@@ -43,7 +43,7 @@ L.missiles = M;
         p.flashIdx = 0; p.flashTic = 0;
         p.bobPhase = 0; p.bobAmt = 0;
         p.dead = false; p.damage = 0; p.bonus = 0; p.invuln = 0; p.berserk = false;
-        p.kills = 0; p.bag = false; p.noiseCool = 0;
+        p.kills = 0; p.items = 0; p.secrets = 0; p.bag = false; p.noiseCool = 0;
         p.readyTic = 0; p.suit = 0; p.floorTimer = 0;
     end
 
@@ -52,6 +52,11 @@ L.missiles = M;
         if W.crushDamage > 0
             hurtPlayer(W.crushDamage);
             W.crushDamage = 0;
+        end
+        here = wd_sector(L, p.x, p.y);
+        if L.secSpecial(here) == I.secretSpecial && p.z - EYE <= L.secFloor(here) + 1 && ~p.dead
+            p.secrets = p.secrets + 1;
+            L.secSpecial(here) = 0;
         end
         p.floorTimer = p.floorTimer + 1;
         if p.floorTimer < 32, return; end
@@ -331,7 +336,7 @@ L.missiles = M;
         if best > 0
             bloodZ = z + slope * bestD;
             spawnEffect(I.BLOOD, x + ca * (bestD - 4), y + sa * (bestD - 4), bloodZ, T.sec(best));
-            hurtThing(best, dmg);
+            hurtThing(best, dmg, shooterUid);
         elseif t <= 1
             d = t * range - 4;
             px2 = x + ca * d; py2 = y + sa * d;
@@ -344,6 +349,7 @@ L.missiles = M;
 
     function hurtPlayer(dmg)
         if p.dead || p.invuln > 0, return; end
+        if L.skill == 1, dmg = floor(dmg / 2); end
         if p.armorClass > 0
             if p.armorClass == 1, saved = floor(dmg / 3); else, saved = floor(dmg / 2); end
             saved = min(saved, p.armor);
@@ -381,17 +387,18 @@ L.missiles = M;
         d = I.itemData(q, :);
         kind = d(1); a = d(2); b = d(3);
         ok = true;
+        ammoScale = 1 + any(L.skill == [1 5]);
         switch kind
             case 1
                 if p.ammo(a) >= p.maxAmmo(a), ok = false; return; end
-                p.ammo(a) = min(p.maxAmmo(a), p.ammo(a) + b);
+                p.ammo(a) = min(p.maxAmmo(a), p.ammo(a) + b * ammoScale);
             case 2
                 wp = I.weap(a);
                 has = p.owned(a);
                 full = wp.ammo == 0 || p.ammo(wp.ammo) >= p.maxAmmo(wp.ammo);
                 if has && full, ok = false; return; end
                 if wp.ammo > 0
-                    p.ammo(wp.ammo) = min(p.maxAmmo(wp.ammo), p.ammo(wp.ammo) + b);
+                    p.ammo(wp.ammo) = min(p.maxAmmo(wp.ammo), p.ammo(wp.ammo) + b * ammoScale);
                 end
                 if ~has
                     p.owned(a) = true;
@@ -416,7 +423,7 @@ L.missiles = M;
                     p.maxAmmo = p.maxAmmo * 2;
                     p.bag = true;
                 end
-                p.ammo = min(p.maxAmmo, p.ammo + [10 4 1 20]);
+                p.ammo = min(p.maxAmmo, p.ammo + [10 4 1 20] * ammoScale);
             case 9
                 p.invuln = 30 * 35;
             case 10
@@ -426,12 +433,15 @@ L.missiles = M;
                 W.keys(a) = true;
             case 13
                 p.suit = 60 * 35;
+            case 14
+                W.allMap = true;
         end
+        if any(I.countItemTypes == I.itemTypes(q)), p.items = p.items + 1; end
         p.bonus = min(36, p.bonus + 6);
         msg(I.itemMsg{q});
         if kind == 2
             sfx('DSWPNUP');
-        elseif any(kind == [6 7 9 10 13])
+        elseif any(kind == [6 7 9 10 13 14])
             sfx('DSGETPOW');
         else
             sfx('DSITEMUP');
@@ -448,10 +458,12 @@ L.missiles = M;
 %% ======================== projectiles ========================
     function spawnMissile(kind, x, y, z, a, slope, owner, sec)
         pj = I.proj(kind);
+        speed = pj.speed;
+        if L.skill == 5 && any(kind == [1 2 3]), speed = 20; end
         ca = cos(a); sa = sin(a);
         n = numel(M.x) + 1;
         M.x(n, 1) = x + ca * 16; M.y(n, 1) = y + sa * 16; M.z(n, 1) = z;
-        M.vx(n, 1) = ca * pj.speed; M.vy(n, 1) = sa * pj.speed; M.vz(n, 1) = slope * pj.speed;
+        M.vx(n, 1) = ca * speed; M.vy(n, 1) = sa * speed; M.vz(n, 1) = slope * speed;
         M.ang(n, 1) = a; M.owner(n, 1) = owner; M.kind(n, 1) = kind;
         M.spr(n, 1) = L.sprId(pj.spr); M.fr(n, 1) = pj.fly(1) - 'A' + 1;
         M.st(n, 1) = 1; M.tic(n, 1) = 4; M.idx(n, 1) = 1; M.sec(n, 1) = sec;
@@ -523,7 +535,7 @@ L.missiles = M;
         if ~isempty(cand)
             target = cand(1);
             explode(i, pj, nx, ny, nz);
-            hurtThing(target, (1 + floor(rand * 8)) * pj.dmg);
+            hurtThing(target, (1 + floor(rand * 8)) * pj.dmg, M.owner(i));
             finishExplosion(i, pj, nx, ny, nz);
             return;
         end
@@ -580,7 +592,7 @@ L.missiles = M;
 
     function finishExplosion(i, pj, x, y, z)
         if pj.splash > 0
-            radiusDamage(x, y, z, pj.splash);
+            radiusDamage(x, y, z, pj.splash, M.owner(i));
         end
         if M.kind(i) == I.BFG && M.owner(i) == 0
             % Tracers spray from the player when the ball lands.
@@ -593,7 +605,7 @@ L.missiles = M;
         end
     end
 
-    function radiusDamage(x, y, z, amount)
+    function radiusDamage(x, y, z, amount, source)
         hits = find(T.mon > 0 & T.hp > 0);
         for i = hits'
             if any(I.immuneToSplash == T.type(i)), continue; end
@@ -603,7 +615,7 @@ L.missiles = M;
             bz = L.secFloor(T.sec(i));
             if ~isnan(T.z(i)), bz = T.z(i); end
             if sightTo(wd_sector(L, x, y), x, y, z, T.sec(i), T.x(i), T.y(i), bz, bz + T.h(i))
-                hurtThing(i, floor(amount - d));
+                hurtThing(i, floor(amount - d), source);
             end
         end
         if ~p.dead
@@ -677,6 +689,31 @@ L.missiles = M;
             think(i);
         end
         if any(T.gone), removeThings(T.gone); end
+        if L.skill == 5, respawnCorpses(); end
+    end
+
+    function respawnCorpses()
+        % On the hardest skill the dead get up again after 12 seconds or so, where they
+        % first stood. Barrels and lost souls do not.
+        dead = find(T.mon > 0 & T.st == 7 & T.type ~= I.barrelType & T.type ~= I.lostSoulType);
+        if isempty(dead), return; end
+        T.moveCount(dead) = T.moveCount(dead) + 1;
+        for i = dead(T.moveCount(dead) >= 12 * 35)'
+            if rand * 8192 >= 5, continue; end
+            info = I.mon(T.mon(i));
+            corpseSec = T.sec(i);
+            T.sec(i) = wd_sector(L, T.spawnX(i), T.spawnY(i));
+            if ~canStand(i, info, T.spawnX(i), T.spawnY(i))
+                T.sec(i) = corpseSec;
+                continue;
+            end
+            T.x(i) = T.spawnX(i); T.y(i) = T.spawnY(i);
+            if ~isnan(T.z(i)), T.z(i) = L.secFloor(T.sec(i)); end
+            T.hp(i) = info.hp; T.solid(i) = true; T.st(i) = 1; T.tic(i) = 10; T.idx(i) = 1;
+            T.fr(i) = info.idle(1) - 'A' + 1;
+            T.moveCount(i) = 0; T.target(i) = 0; T.threshold(i) = 0; T.heard(i) = false;
+            sfx('DSTELEPT', T.x(i), T.y(i));
+        end
     end
 
     function think(i)
@@ -688,7 +725,7 @@ L.missiles = M;
                 T.fr(i) = info.idle(T.idx(i)) - 'A' + 1;
                 if lookForPlayer(i, info)
                     T.st(i) = 2; T.idx(i) = 1; T.tic(i) = 1;
-                    T.reaction(i) = 8;
+                    T.reaction(i) = 8 * (L.skill ~= 5);     % no delay on the hardest skill
                     sfx(info.sndSee, T.x(i), T.y(i));
                 end
             case 2                                        % chasing
@@ -706,7 +743,7 @@ L.missiles = M;
                     T.fr(i) = info.death(T.idx(i)) - 'A' + 1;
                     T.tic(i) = 5;
                     if isBarrel && T.idx(i) == numel(info.death) - 1
-                        radiusDamage(T.x(i), T.y(i), L.secFloor(T.sec(i)) + 20, 128);
+                        radiusDamage(T.x(i), T.y(i), L.secFloor(T.sec(i)) + 20, 128, T.target(i));
                     end
                 elseif isBarrel
                     T.gone(i) = true;
@@ -745,31 +782,70 @@ L.missiles = M;
         ok = sightTo(T.sec(i), T.x(i), T.y(i), bz + info.h * 0.75, wd_sector(L, p.x, p.y), p.x, p.y, feet, feet + PLAYER_H);
     end
 
+    function r = targetRow(i)
+        % The monster this one is fighting, or 0 for the player. An enemy that has died
+        % is forgotten here.
+        r = 0;
+        if T.target(i) == 0, return; end
+        found = find(T.uid == T.target(i), 1);
+        if isempty(found) || T.hp(found) <= 0
+            T.target(i) = 0;
+            T.threshold(i) = 0;
+        else
+            r = found;
+        end
+    end
+
+    function [x, y, feet, h, radius, sec] = targetSpot(r)
+        if r == 0
+            x = p.x; y = p.y; feet = p.z - EYE; h = PLAYER_H; radius = PLAYER_R;
+            sec = wd_sector(L, p.x, p.y);
+        else
+            x = T.x(r); y = T.y(r); h = T.h(r); radius = T.r(r); sec = T.sec(r);
+            feet = L.secFloor(sec);
+            if ~isnan(T.z(r)), feet = T.z(r); end
+        end
+    end
+
+    function ok = seesTarget(i, info, r)
+        [x, y, feet, h, ~, sec] = targetSpot(r);
+        bz = L.secFloor(T.sec(i));
+        if ~isnan(T.z(i)), bz = T.z(i); end
+        ok = sightTo(T.sec(i), T.x(i), T.y(i), bz + info.h * 0.75, sec, x, y, feet, feet + h);
+    end
+
     function chase(i, info)
         T.tic(i) = info.walkTics;
+        if L.skill == 5 && strcmp(info.spr, 'SARG'), T.tic(i) = ceil(info.walkTics / 2); end
         T.idx(i) = mod(T.idx(i), numel(info.walk)) + 1;
         T.fr(i) = info.walk(T.idx(i)) - 'A' + 1;
         if T.reaction(i) > 0
             T.reaction(i) = max(0, T.reaction(i) - info.walkTics);
         end
-        if p.dead
+
+        % A fight lasts until the enemy dies. Then the player is next, if in sight.
+        hadEnemy = T.target(i) ~= 0;
+        r = targetRow(i);
+        T.threshold(i) = max(0, T.threshold(i) - 1);
+        if r == 0 && (p.dead || (hadEnemy && ~seesPlayer(i, info, false)))
             T.st(i) = 1; T.heard(i) = false; T.tic(i) = 10; T.idx(i) = 1;
             return;
         end
 
-        dx = p.x - T.x(i); dy = p.y - T.y(i);
+        [tx, ty, feet, ~, radius] = targetSpot(r);
+        dx = tx - T.x(i); dy = ty - T.y(i);
         d = hypot(dx, dy);
 
-        % After an attack a monster always moves off before anything else.
+        % After an attack a monster always moves off before anything else, except on
+        % the hardest skill.
         if T.attacked(i)
             T.attacked(i) = false;
-            newChaseDir(i, info, dx, dy);
+            if L.skill ~= 5, newChaseDir(i, info, dx, dy); end
             return;
         end
 
         if info.fly
-            % Flyers rise and sink towards the player's height.
-            feet = p.z - EYE;
+            % Flyers rise and sink towards the height of their target.
             step = 4 * info.walkTics;
             if T.z(i) < feet - 8
                 T.z(i) = T.z(i) + step;
@@ -780,15 +856,15 @@ L.missiles = M;
         end
 
         % Melee beats everything when close.
-        if ~isempty(info.melee) && d < 64 + PLAYER_R && seesPlayer(i, info, false)
+        if ~isempty(info.melee) && d < 64 + radius && seesTarget(i, info, r)
             T.ang(i) = atan2(dy, dx);
             T.st(i) = 3; T.idx(i) = 0; T.tic(i) = 1;
             return;
         end
 
         % Ranged attacks only come once the current walking leg has run out.
-        if ~isempty(info.missile) && T.moveCount(i) == 0
-            if missileRange(i, info, d) && seesPlayer(i, info, false)
+        if ~isempty(info.missile) && (T.moveCount(i) == 0 || L.skill == 5)
+            if missileRange(i, info, d) && seesTarget(i, info, r)
                 T.ang(i) = atan2(dy, dx);
                 T.st(i) = 4; T.idx(i) = 0; T.tic(i) = 1;
                 return;
@@ -943,7 +1019,8 @@ L.missiles = M;
         end
         T.fr(i) = frames(T.idx(i)) - 'A' + 1;
         T.tic(i) = 8;
-        T.ang(i) = atan2(p.y - T.y(i), p.x - T.x(i));
+        [tx, ty] = targetSpot(targetRow(i));
+        T.ang(i) = atan2(ty - T.y(i), tx - T.x(i));
         T.bright(i) = false;
         if any(T.idx(i) == fireAt)
             if isMelee
@@ -955,23 +1032,33 @@ L.missiles = M;
     end
 
     function meleeHit(i, info)
-        d = hypot(p.x - T.x(i), p.y - T.y(i));
+        r = targetRow(i);
+        [tx, ty, ~, ~, radius] = targetSpot(r);
+        d = hypot(tx - T.x(i), ty - T.y(i));
         sfx(info.sndMelee, T.x(i), T.y(i));
-        if d < 64 + PLAYER_R && ~p.dead
-            hurtPlayer((1 + floor(rand * info.meleeDmg(2))) * info.meleeDmg(1));
+        if d >= 64 + radius, return; end
+        dmg = (1 + floor(rand * info.meleeDmg(2))) * info.meleeDmg(1);
+        if r > 0
+            hurtThing(r, dmg, T.uid(i));
+        elseif ~p.dead
+            hurtPlayer(dmg);
         end
     end
 
     function rangedAttack(i, info)
-        if p.dead, return; end
+        r = targetRow(i);
+        if r == 0 && p.dead, return; end
         sfx(info.sndAttack, T.x(i), T.y(i));
         bz = L.secFloor(T.sec(i));
         if ~isnan(T.z(i)), bz = T.z(i); end
         z = bz + 32;
-        dx = p.x - T.x(i); dy = p.y - T.y(i);
+        [tx, ty, feet, h] = targetSpot(r);
+        dx = tx - T.x(i); dy = ty - T.y(i);
         d = max(1, hypot(dx, dy));
         a = atan2(dy, dx);
-        slope = (p.z - EYE + 28 - z) / d;
+        aimZ = feet + 28;
+        if r > 0, aimZ = feet + h / 2; end
+        slope = (aimZ - z) / d;
         switch info.attack
             case 'bullet'
                 T.bright(i) = true;
@@ -991,6 +1078,12 @@ L.missiles = M;
         T.idx(i) = T.idx(i) + 1;
         T.tic(i) = 1;
         nx = T.x(i) + T.vx(i); ny = T.y(i) + T.vy(i);
+        r = targetRow(i);
+        if r > 0 && abs(T.x(r) - nx) < T.r(r) + info.r && abs(T.y(r) - ny) < T.r(r) + info.r
+            hurtThing(r, (1 + floor(rand * info.meleeDmg(2))) * info.meleeDmg(1), T.uid(i));
+            T.st(i) = 2;
+            return;
+        end
         if abs(p.x - nx) < PLAYER_R + info.r && abs(p.y - ny) < PLAYER_R + info.r && ~p.dead
             hurtPlayer((1 + floor(rand * info.meleeDmg(2))) * info.meleeDmg(1));
             T.st(i) = 2;
@@ -1004,8 +1097,14 @@ L.missiles = M;
         T.sec(i) = wd_sector(L, nx, ny);
     end
 
-    function hurtThing(i, dmg)
+    function hurtThing(i, dmg, source)
+        % SOURCE is the uid of the monster that did it, or 0 for the player. A monster
+        % turns on its attacker, unless it was given a new enemy very recently.
         if T.hp(i) <= 0, return; end
+        if source ~= T.uid(i) && T.threshold(i) == 0
+            T.target(i) = source;
+            T.threshold(i) = 100;
+        end
         T.hp(i) = T.hp(i) - dmg;
         if T.st(i) == 1
             T.heard(i) = false;
@@ -1045,7 +1144,7 @@ L.missiles = M;
         end
         T.solid(i) = false;
         T.fr(i) = info.death(1) - 'A' + 1;
-        p.kills = p.kills + 1;
+        if T.type(i) ~= I.lostSoulType, p.kills = p.kills + 1; end
         checkBossRule(i);
         if T.type(i) == 3004
             dropItem(i, 2007);
