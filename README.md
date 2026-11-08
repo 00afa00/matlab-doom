@@ -1,75 +1,218 @@
 # MATLAB DOOM
 
-Doom biçimindeki WAD dosyalarını saf MATLAB ile oynatan bir motor. Toolbox gerekmez.
-Varsayılan oyun verisi Freedoom 0.13.0'dır, lisansı `wad/FREEDOOM-COPYING.txt` içindedir.
+Doom in pure MATLAB. No toolboxes and no MEX files are needed. Sound and music play through
+MATLAB's built-in Java.
 
-## Çalıştırma
+The repository holds two separate engines:
+
+| Folder | What it is | Start it with |
+|---|---|---|
+| `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `oyna_orijinal.bat` |
+| `port/` | The first engine, written from scratch to play Doom-format WAD files. It is not derived from the C source | `oyna.bat` |
+
+The default game data is Freedoom 0.13.0. Its license is in `wad/FREEDOOM-COPYING.txt`. To play the
+original game, use your own `DOOM.WAD`.
+
+Progress notes and open issues are in `PROGRESS.md`.
+
+## vanilla/: the source port
+
+```matlab
+cd C:\Users\afaru\matlab-doom\vanilla
+doom                                   % title screen
+doom('C:\path\DOOM.WAD')               % your own WAD file
+doom('-warp', '1', '3', '-skill', '4') % Doom's own command-line parameters
+```
+
+On Windows, `oyna_orijinal.bat` does the same and passes its parameters to Doom, for example
+`oyna_orijinal -warp 1 3`.
+
+`doom` first looks for the shareware `doom1.wad` in `C:\Users\afaru\matlab-doom-ref\wad\` and
+otherwise opens `wad\freedoom1.wad`. The game opens in a 960 by 720 window (smaller if the screen is),
+showing Doom's 320 by 200 picture at 4:3. Closing the window ends the game.
+
+Saved games are `saves\doomsav0.dsg` to `doomsav5.dsg`, and the settings are in `saves\.doomrc`. The
+content behaves as in C, but the file format is different, so saves from the C version do not open.
+
+### Controls
+
+The controls are Doom's original ones, not those of `port/`. WASD does nothing.
+
+| Key | Action |
+|---|---|
+| Up/Down arrows | forward, back |
+| Left/Right arrows | turn |
+| `,` and `.` | strafe left, right |
+| Alt + Left/Right | strafe |
+| Shift | run |
+| Ctrl | fire |
+| Space | open doors, press switches |
+| 1-7 | choose weapon |
+| Tab | automap |
+| Esc | menu |
+| Pause | pause |
+| `-` and `=` | smaller and larger view |
+| F1 | help |
+| F2, F3 | save, load |
+| F4 | sound volume |
+| F5 | detail level |
+| F6, F9 | quick save, quick load |
+| F7 | end game |
+| F8 | messages on and off |
+| F10 | quit |
+| F11 | gamma correction |
+
+In the menu, the arrows move, Enter chooses, Backspace goes back and Esc closes it.
+
+**Mouse.** Click the window once to capture the mouse. That click does not fire. Moving the mouse
+sideways turns, moving it up and down walks forward and back. The left button fires, the middle button
+strafes while held, and the right button walks forward. Esc and the Windows key release the mouse.
+Alt held alone for more than a second is taken as Alt+Tab and releases it as well. If another window
+takes the focus some other way, the pointer may stay in the window: press Esc.
+
+**Automap**, open with Tab:
+
+| Key | Action |
+|---|---|
+| `-` and `=` | zoom out, in |
+| `0` | show the whole map, press again to go back |
+| F | follow the player on and off |
+| Arrows | move the map, when follow is off |
+| G | grid |
+| M | mark a spot |
+| C | clear the marks |
+
+**Cheats** are Doom's own and are typed during play, for example `iddqd`, `idkfa`, `idclev13` and
+`idspispopd`.
+
+### Parameters
+
+Doom's own command-line parameters work, for example:
+
+| Parameter | Effect |
+|---|---|
+| `-warp 1 3` | start at episode 1, map 3 |
+| `-skill 4` | skill 1 to 5 |
+| `-nomonsters`, `-fast`, `-respawn` | game options |
+| `-playdemo demo1`, `-timedemo demo1` | play a demo, or play it as fast as possible |
+| `-record name` | record a demo |
+| `-loadgame 0` | start from save slot 0 |
+
+### Tests
+
+The tests compare the game with a build of the C source, which is kept outside the repository in
+`C:\Users\afaru\matlab-doom-ref`. See `vanilla/README.md` for the tests, the known differences and
+what has not been checked yet. The translation rules are in `vanilla/CONVENTIONS.md`.
+
+On 2026-11-08 all of them passed: the three shareware demos match C at every tic, the 3D view matches
+pixel for pixel, and 23 whole-game scenarios (menus, saves, level ends, the finale, Freedoom maps) match
+frame by frame.
+
+### Known differences and limits
+
+- A few pixels differ where C reads memory it never set. The tests accept exactly those pixels.
+- The reference is version 1.10, not the DOS version 1.9.
+- Where C overflows a fixed-size array and corrupts memory, the arrays here are large enough and the
+  corruption is not copied. Demos that depend on it may play differently.
+- Multiplayer network code is not translated.
+- Not checked yet: Doom 2, the later episodes of the full game, play with a real keyboard and mouse,
+  and listening to the sound.
+
+## port/: the first engine
 
 ```matlab
 cd C:\Users\afaru\matlab-doom\port
-doomwad                              % E1M1'den başlar
-doomwad('E2M2')                      % başka bir harita
-doomwad('E1M1', 'C:\yol\DOOM.WAD')   % kendi WAD dosyan
+doomwad                              % title screen and menu
+doomwad('E2M2')                      % one map, medium skill, no menu
+doomwad('', 'C:\path\DOOM.WAD')      % your own WAD file, with the menu
 ```
 
-| Tuş | İşlev |
+On Windows, double-click `oyna.bat`. `oyna E2M2` starts that map directly.
+
+| Key | Action |
 |---|---|
-| W/S veya Yukarı/Aşağı | ileri, geri |
-| A/D | yan yürüme |
-| Sol/Sağ veya Q/E | dönme |
-| Shift | koşma |
-| Ctrl, F veya sol fare tuşu | ateş |
-| 1-7 | silah seçimi |
-| Space | kapı, düğme, bölüm sonu ve ölünce devam |
-| M | müziği aç, kapat |
-| Esc | çıkış |
+| W/S or Up/Down | forward, back |
+| A/D | strafe |
+| Left/Right or Q/E | turn |
+| Mouse | turn: click the window once, Esc or Alt releases the mouse |
+| Shift | run |
+| Ctrl, F or left mouse button | fire |
+| 1-7 | choose weapon |
+| Space | doors, switches, level exit, continue after death |
+| Tab or H | automap |
+| + / - | zoom the automap in and out |
+| M | music on and off |
+| Esc | menu and pause |
 
-## Klasörler
+The menu has new game, skill choice, save, load and quit. Saves go to `saves/` and only open with
+the WAD file they were made with.
 
-```
-matlab-doom/
-  wad/          oyun verisi
-  port/         oyunun kendisi
-    tests/      testler
-  raycaster/    ilk denememiz olan bağımsız küçük oyun (doom.m)
-```
+### Where the code is
 
-## Kod nerede
-
-| Dosya | Görev |
+| File | Job |
 |---|---|
-| `doomwad.m` | Pencere, klavye, ana döngü, bölüm geçişi |
-| `wd_info.m` | Tüm oyun kuralları tablo halinde: canavar, silah, eşya, harita çizgileri |
-| `wd_loadwad.m` | WAD okuyucu: harita, doku, sprite, palet |
-| `wd_render.m` | 3B görüntü |
-| `wd_hud.m` | Silah görüntüsü ve durum çubuğu |
-| `wd_move.m` | Oyuncu hareketi ve çarpışma |
-| `wd_specials.m` | Haritanın yaptıkları: kapı, asansör, zemin, ışınlanma, çıkış |
-| `wd_combat.m` | Silahlar, eşya toplama, mermiler, canavarlar, hasar |
-| `wd_sound.m`, `wd_soundlumps.m` | Ses efektleri ve müzik |
-| `wd_nextmap.m` | Sıradaki harita |
-| `wd_newworld.m`, `wd_newmover.m` | Bölüm durumu ve hareketli sektör tanımı |
-| `wd_sector.m`, `wd_linegeom.m`, `wd_crossed.m`, `wd_teledest.m` | Küçük yardımcılar |
+| `doomwad.m` | Window, keyboard, mouse, main loop, menu actions, level changes |
+| `wd_info.m` | All game rules as tables: monsters, weapons, items, line specials |
+| `wd_loadwad.m` | WAD reader: maps, textures, sprites, palette |
+| `wd_loadpics.m`, `wd_decodepatch.m` | Menu and intermission pictures, picture decoding |
+| `wd_anim.m` | Things that change by themselves: animated textures, sector lights, scrolling walls |
+| `wd_menu.m` | Menu pages, keys and drawing |
+| `wd_intermission.m` | Level results and the next-level screen |
+| `wd_automap.m` | Automap |
+| `wd_savegame.m` | Save and load |
+| `wd_blit.m`, `wd_text.m` | Drawing pictures and text on screen |
+| `wd_render.m` | 3D view |
+| `wd_hud.m` | Weapon sprite and status bar |
+| `wd_move.m` | Player movement and collision |
+| `wd_specials.m` | What the map does: doors, lifts, floors, teleports, exits |
+| `wd_combat.m` | Weapons, pickups, projectiles, monsters, damage |
+| `wd_sound.m`, `wd_soundlumps.m` | Sound effects and music |
+| `wd_nextmap.m` | Next map |
+| `wd_newworld.m`, `wd_newmover.m` | Level state and moving-sector definition |
+| `wd_sector.m`, `wd_linegeom.m`, `wd_crossed.m`, `wd_teledest.m` | Small helpers |
 
-Yeni bir kural eklemek için önce `wd_info.m` dosyasına bakın. Çoğu değişiklik orada bir
-satırdır. Örneğin bir çizginin ne yaptığı tek satırla tanımlanır.
+To add a rule, start with `wd_info.m`. Most changes are one line there. For example, what a line
+special does is defined in a single line.
 
-## Testler
+### Tests
 
 ```matlab
 cd C:\Users\afaru\matlab-doom\port\tests
-wd_selftest      % harita yükleme, görüntü, duvardan geçmeme
-wd_doortest      % kapı, asansör, anahtar, düğme
-wd_combattest    % silah, eşya, canavar, hasar
-wd_maptest       % çıkış, zemin, ışınlanma, hasar veren zemin, bölüm bitirilebilirliği
-wd_soundtest     % ses verisi, oyunun istediği sesler, çalmayı başlatma
-wd_playtest      % bot haritaları baştan oynar: yavaştır, harita başına dakikalar sürer
+wd_selftest      % map loading, rendering, no walking through walls
+wd_doortest      % doors, lifts, keys, switches
+wd_combattest    % weapons, items, monsters, damage
+wd_maptest       % exits, floors, teleports, damaging floors, whether each level can be finished
+wd_soundtest     % sound data, the sounds the game asks for, starting playback
+wd_gametest      % animation, lights, infighting, skill, menu, automap, saves, a full run with keys
+wd_playtest      % a bot plays each map from start to finish: slow, minutes per map
 ```
 
-## Henüz olmayanlar
+### Not in port/ yet
 
-- Efektlerde sağ-sol ayrımı (ses mesafeyle kısılır, ama yönü yok)
-- Hareketli duvar dokuları ve ışık efektleri
-- Canavarların birbirine karşı dönmesi ve parçalanarak ölme
-- Görünmezlik, harita ve ışık güçlendirmelerinin etkisi
-- Nadir çizgiler: 9, 30, 96 ve 141
+- Left-right panning of sound effects (sound gets quieter with distance, but has no direction)
+- Gibbing deaths
+- The effects of the invisibility and light amplification power-ups
+- The status bar face looking around, wincing and grinning
+- Screen melt, episode story texts, end-of-game screen
+- Cheat codes, demo recording, multiplayer
+- Doom 2 weapons and monsters
+- Some rare line specials (see `PROGRESS.md`)
+
+## Folders
+
+```
+matlab-doom/
+  vanilla/      line-by-line port of the C source
+    tests/      tests against the C program
+    tools/      build the data tables and the reference program
+  port/         first engine
+    tests/      tests
+  wad/          game data
+  saves/        saved games, created on the first save
+  raycaster/    our first experiment, a small standalone game (doom.m)
+```
+
+## License
+
+`vanilla/` is a translation of the Doom source code, id Software 1993-1997, and is licensed under the
+GNU General Public License version 2. See `COPYING`. Freedoom's license is in `wad/FREEDOOM-COPYING.txt`.

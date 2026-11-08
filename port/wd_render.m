@@ -4,7 +4,7 @@ function [FB, stats] = wd_render(L, cam, W, H)
 %   what is still visible. Geometry only emits vertical spans; all pixels are
 %   then produced in a few large vectorised passes, which is what makes this
 %   fast enough in MATLAB. A depth buffer handles sprites and masked textures.
-%   CAM has fields x, y, z, ang.
+%   CAM has fields x, y, z, ang. STATS.seenSegs lists the wall pieces drawn.
 
 t0 = tic;
 px = cam.x; py = cam.y; pz = cam.z; ang = cam.ang;
@@ -29,6 +29,7 @@ sgU0 = L.sgU0; sgLen = L.sgLen; sgRow = L.sgRowOff; sgCon = L.sgContrast;
 sgUp = L.sgUpper; sgLo = L.sgLower; sgMid = L.sgMid;
 sgPT = L.sgPegTop; sgPB = L.sgPegBot;
 texOff = L.texOff; texW = L.texW; texH = L.texH;
+texFrame = L.texFrame;
 ndX = L.ndX; ndY = L.ndY; ndDX = L.ndDX; ndDY = L.ndDY;
 ndChild = L.ndChild; ndBox = L.ndBox;
 ssFirst = L.ssFirst; ssCount = L.ssCount;
@@ -37,6 +38,7 @@ nodeCount = numel(ndX);
 stackNode = zeros(256, 1); stackBox = zeros(256, 1);
 sp = 1; stackNode(1) = nodeCount; stackBox(1) = 0;
 nodesVisited = 0; segsDrawn = 0;
+seenSegs = zeros(1024, 1);
 openCols = W;
 
 %% ---- BSP walk, nearest geometry first ----
@@ -86,6 +88,7 @@ while sp > 0 && openCols > 0
         t = top(x); bb = bot(x);
         if ~any(t <= bb), continue; end
         segsDrawn = segsDrawn + 1;
+        seenSegs(segsDrawn) = s;
 
         sc = (x - 0.5 - sx1) / (sx2 - sx1);
         iz = iz1 + sc * (iz2 - iz1);
@@ -130,6 +133,7 @@ while sp > 0 && openCols > 0
         if ~hasBack
             k = sgMid(s);
             if k > 0
+                k = texFrame(k);
                 if sgPB(s), tt = Ff + texH(k); else, tt = Fc; end
                 nWall = nWall + 1;
                 wallC{nWall} = wallSpans(x, wt, wb, u, fiz, texOff(k), texW(k), texH(k), tt, sgRow(s), pz, cy, cm, f);
@@ -145,6 +149,7 @@ while sp > 0 && openCols > 0
                 newTop = max(wt, bcr);
                 k = sgUp(s);
                 if k > 0
+                    k = texFrame(k);
                     if sgPT(s), tt = Fc; else, tt = Bc + texH(k); end
                     nWall = nWall + 1;
                     wallC{nWall} = wallSpans(x, wt, min(bcr - 1, wb), u, fiz, texOff(k), texW(k), texH(k), tt, sgRow(s), pz, cy, cm, f);
@@ -154,6 +159,7 @@ while sp > 0 && openCols > 0
                 newBot = min(wb, bfr);
                 k = sgLo(s);
                 if k > 0
+                    k = texFrame(k);
                     if sgPB(s), tt = Fc; else, tt = Bf; end
                     nWall = nWall + 1;
                     wallC{nWall} = wallSpans(x, max(bfr + 1, wt), wb, u, fiz, texOff(k), texW(k), texH(k), tt, sgRow(s), pz, cy, cm, f);
@@ -164,6 +170,7 @@ while sp > 0 && openCols > 0
 
             k = sgMid(s);
             if k > 0                                   % masked middle texture
+                k = texFrame(k);
                 if sgPB(s)
                     tt = max(Ff, Bf) + texH(k) + sgRow(s);
                 else
@@ -224,7 +231,7 @@ if nPlane > 0
         kx = (Q(ic, 1) - 0.5 - cx) / f;
         wx = px + z .* (fx + kx * rx);
         wy = py + z .* (fy + kx * ry);
-        fi = (Q(ic, 5) - 1) * 4096 + mod(floor(-wy), 64) * 64 + mod(floor(wx), 64) + 1;
+        fi = (L.flatFrame(Q(ic, 5)) - 1) * 4096 + mod(floor(-wy), 64) * 64 + mod(floor(wx), 64) + 1;
         startmap = (15 - floor(Q(ic, 6) / 16)) * 4;
         cmF = max(0, min(31, floor(startmap - 8 * f ./ z)));
         FB(pidx) = CM(double(L.flats(fi)) + 1 + 256 * cmF);
@@ -328,7 +335,8 @@ tPix = toc(t1);
 
 if nargout > 1
     stats = struct('walkMs', tWalk * 1000, 'pixelMs', tPix * 1000, ...
-        'nodes', nodesVisited, 'segs', segsDrawn, 'openCols', openCols);
+        'nodes', nodesVisited, 'segs', segsDrawn, 'openCols', openCols, ...
+        'seenSegs', seenSegs(1:segsDrawn));
 end
 
 %% ---- Nested: can anything in this BSP box still be seen? ----

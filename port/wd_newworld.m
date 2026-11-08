@@ -8,5 +8,7 @@ W.switchBack = zeros(0, 2);     % line, seconds until the picture flips back
 W.exit = 0;                     % 1 normal exit, 2 secret exit
 W.crushDamage = 0;              % damage waiting to be applied to the player
 W.crushTimer = 0;
+W.levelTics = 0;                % game time spent on this level
+W.allMap = false;               % computer map picked up
 W.sfx = cell(0, 3);             % sounds asked for: lump name, x, y (empty x: the player's own)
 end

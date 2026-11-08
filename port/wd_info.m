@@ -47,6 +47,7 @@ for k = 1:numel(I.mon)
 end
 I.barrelType = 2035;
 I.spectreType = 58;
+I.lostSoulType = 3006;                      % does not count as a kill and never comes back
 I.immuneToSplash = [16 7];                  % cyberdemon and spider mastermind
 
 %% Projectiles and short effects
@@ -69,7 +70,7 @@ I.boomSfx = {'DSFIRXPL', 'DSFIRXPL', 'DSFIRXPL', 'DSBAREXP', 'DSFIRXPL', 'DSRXPL
 %% Items.  kind: 1 ammo(type,amount) 2 weapon(index,ammo) 3 health(amount,cap)
 %   4 armor(class,points) 5 armor bonus 6 soul sphere 7 megasphere 8 backpack
 %   9 invulnerability 10 berserk 11 other power-up with no effect yet
-%   12 key(1 blue, 2 yellow, 3 red) 13 radiation suit
+%   12 key(1 blue, 2 yellow, 3 red) 13 radiation suit 14 computer map
 rows = {
  2007 1 1  10 'PICKED UP A CLIP'
  2048 1 1  50 'PICKED UP A BOX OF BULLETS'
@@ -98,7 +99,7 @@ rows = {
  2023 10 0   0 'BERSERK'
  2024 11 0   0 'PARTIAL INVISIBILITY'
  2025 13 0   0 'RADIATION SUIT'
- 2026 11 0   0 'COMPUTER AREA MAP'
+ 2026 14 0   0 'COMPUTER AREA MAP'
  2045 11 0   0 'LIGHT AMPLIFICATION'
     5 12 1   0 'PICKED UP A BLUE KEY'
    40 12 1   0 'PICKED UP A BLUE SKULL KEY'
@@ -110,6 +111,8 @@ rows = {
 I.itemTypes = cell2mat(rows(:, 1));
 I.itemData = cell2mat(rows(:, 2:4));
 I.itemMsg = rows(:, 5);
+
+I.countItemTypes = [2014 2015 2013 83 2022 2023 2024 2026 2045];   % count on the level-end screen
 
 %% Solid decorations: type, radius
 I.solid = [2028 16; 30 16; 31 16; 32 16; 33 16; 36 16; 37 16; 41 16; 42 16; ...
@@ -136,6 +139,44 @@ I.weapSfx = {'DSPUNCH', 'DSSAWFUL', 'DSPISTOL', 'DSSHOTGN', 'DSPISTOL', 'DSRLAUN
 %% Floors that hurt: sector special, damage every 32 tics
 I.hurtFloors = [7 5; 5 10; 4 20; 11 20; 16 20];
 I.exitWhenLow = 11;                         % this floor ends the level at low health
+I.secretSpecial = 9;                        % standing on this floor finds a secret
+I.scrollSpecial = 48;                       % a wall line whose texture keeps moving
+
+%% Sector lights: sector special, kind (1 blink, 2 strobe, 3 glow, 4 flicker),
+%   dark tics of a strobe, strobes in step with each other
+I.sectorLights = [
+  1 1  0 0
+  2 2 15 0
+  3 2 35 0
+  4 2 15 0
+  8 3  0 0
+ 12 2 35 1
+ 13 2 15 1
+ 17 4  0 0
+];
+
+%% Pictures that animate: first and last name, every picture between them in the WAD
+I.animTics = 8;
+I.animFlats = {
+ 'NUKAGE1' 'NUKAGE3'; 'FWATER1' 'FWATER4'; 'SWATER1' 'SWATER4'; 'LAVA1' 'LAVA4'
+ 'BLOOD1' 'BLOOD3'; 'RROCK05' 'RROCK08'; 'SLIME01' 'SLIME04'; 'SLIME05' 'SLIME08'
+ 'SLIME09' 'SLIME12'
+};
+I.animTextures = {
+ 'BLODGR1' 'BLODGR4'; 'SLADRIP1' 'SLADRIP3'; 'BLODRIP1' 'BLODRIP4'; 'FIREWALA' 'FIREWALL'
+ 'GSTFONT1' 'GSTFONT3'; 'FIRELAV3' 'FIRELAVA'; 'FIREMAG1' 'FIREMAG3'; 'FIREBLU1' 'FIREBLU2'
+ 'ROCKRED1' 'ROCKRED3'; 'BFALL1' 'BFALL4'; 'SFALL1' 'SFALL4'; 'WFALL1' 'WFALL4'
+ 'DBRAIN1' 'DBRAIN4'
+};
+
+%% Par times in seconds. The fourth episode has none, as in Doom.
+I.parEpisodes = [
+ 30 75 120 90 165 180 180 30 165
+ 90 90 90 120 90 360 240 30 170
+ 90 45 90 150 90 90 165 30 135
+];
+I.parMaps = [30 90 120 120 90 150 120 120 270 90 210 150 150 150 210 150 420 150 210 150 ...
+    240 150 180 150 150 300 330 420 300 180 120 30];
 
 %% What happens when the last boss of a type dies on these maps
 %   map     boss type  action in wd_specials
@@ -283,6 +324,17 @@ rows = {
   97 'walk'   0 'teleport'            0 0 0 0
  125 'walk'   1 'teleport_monster'    0 0 0 0
  126 'walk'   0 'teleport_monster'    0 0 0 0
+ % --- Lights
+  12 'walk'   1 'light_brightest'     0 0 0 0
+  80 'walk'   0 'light_brightest'     0 0 0 0
+  13 'walk'   1 'light_255'           0 0 0 0
+  81 'walk'   0 'light_255'           0 0 0 0
+  35 'walk'   1 'light_35'            0 0 0 0
+  79 'walk'   0 'light_35'            0 0 0 0
+  17 'walk'   1 'light_strobe'        0 0 0 0
+ 104 'walk'   1 'light_lowest'        0 0 0 0
+ 138 'switch' 0 'light_255'           0 0 0 0
+ 139 'switch' 0 'light_35'            0 0 0 0
 };
 none = struct('trigger', '', 'once', false, 'action', '', 'speed', 0, 'key', 0, ...
     'change', 0, 'stepHeight', 0);

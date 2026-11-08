@@ -1,8 +1,13 @@
-function L = wd_loadwad(wadPath, mapName, extraSprites)
+function L = wd_loadwad(wadPath, mapName, extraSprites, skill)
 %WD_LOADWAD  Read one map and the graphics it uses from a Doom-format WAD.
 %   L = WD_LOADWAD(PATH, 'E1M1') returns a struct of plain numeric arrays that
 %   the renderer can index quickly. Only textures, flats and sprites the map
 %   actually references are decoded. EXTRASPRITES lists more sprite families to load.
+%   SKILL is 1 to 5, default 3, and decides which things are placed on the map.
+
+if nargin < 3, extraSprites = {}; end
+if nargin < 4, skill = 3; end
+I = wd_info();
 
 fid = fopen(wadPath, 'rb');
 assert(fid > 0, 'wd_loadwad:open', 'Cannot open WAD: %s', wadPath);
@@ -104,6 +109,16 @@ assert(numel(L.CM) >= 256 * 34, 'wd_loadwad:colormap', 'COLORMAP lump too small.
 %% ---- Flats ----
 allFlats = unique([floorNames; ceilNames]);
 allFlats(strcmp(allFlats, 'F_SKY1')) = [];
+% Animated flats need every picture of their sequence.
+flatSeqs = cell(0, 1);
+for k = 1:size(I.animFlats, 1)
+    if ~isKey(idx, I.animFlats{k, 1}) || ~isKey(idx, I.animFlats{k, 2}), continue; end
+    seq = names(idx(I.animFlats{k, 1}) : idx(I.animFlats{k, 2}));
+    if any(ismember(seq, allFlats))
+        flatSeqs{end + 1, 1} = seq; %#ok<AGROW>
+        allFlats = union(allFlats, seq);
+    end
+end
 flatData = zeros(4096, numel(allFlats), 'uint8');
 for k = 1:numel(allFlats)
     assert(isKey(idx, allFlats{k}), 'wd_loadwad:flat', 'Missing flat %s.', allFlats{k});
@@ -113,6 +128,8 @@ end
 L.flats = flatData(:);
 L.secFloorPic = flatIds(floorNames, allFlats);    % 0 means sky
 L.secCeilPic  = flatIds(ceilNames, allFlats);
+L.flatFrame = (1:numel(allFlats))';         % which picture shows in place of each flat
+L.flatAnim = cellfun(@(seq) flatIds(seq, allFlats), flatSeqs, 'UniformOutput', false);
 
 %% ---- Wall textures ----
 pnames = lump(idx('PNAMES'));
@@ -122,6 +139,7 @@ for k = 1:nP
     patchNames{k} = cleanName(pnames(4 + (k-1)*8 + (1:8)));
 end
 defs = containers.Map('KeyType', 'char', 'ValueType', 'any');
+texOrder = {};
 for t = {'TEXTURE1', 'TEXTURE2'}
     if isKey(idx, t{1})
         d = lump(idx(t{1}));
@@ -130,6 +148,7 @@ for t = {'TEXTURE1', 'TEXTURE2'}
         for k = 1:n
             nm = cleanName(d(offs(k) + (1:8)));
             defs(nm) = {d, offs(k)};
+            texOrder{end + 1, 1} = nm; %#ok<AGROW>
         end
     end
 end
@@ -152,6 +171,19 @@ partners = cellfun(@switchPartner, usedTex(isSw), 'UniformOutput', false);
 partners = partners(cellfun(@(n) isKey(defs, n), partners));
 usedTex = unique([usedTex; partners]);
 
+% Animated textures need every picture of their sequence.
+texSeqs = cell(0, 1);
+for k = 1:size(I.animTextures, 1)
+    a = find(strcmp(texOrder, I.animTextures{k, 1}), 1);
+    z = find(strcmp(texOrder, I.animTextures{k, 2}), 1);
+    if isempty(a) || isempty(z) || z < a, continue; end
+    seq = texOrder(a:z);
+    if any(ismember(seq, usedTex))
+        texSeqs{end + 1, 1} = seq; %#ok<AGROW>
+        usedTex = union(usedTex, seq);
+    end
+end
+
 % Atlas pieces: every image stored column-major in one long vector.
 nTexAll = numel(usedTex);
 imgs  = cell(nTexAll, 1);
@@ -172,10 +204,12 @@ assert(any(isStart), 'wd_loadwad:start', 'Map has no player 1 start.');
 s = find(isStart, 1);
 L.startX = thX(s); L.startY = thY(s); L.startAng = deg2rad(thAng(s));
 
-I = wd_info();
 L.info = I;
+L.skill = skill;
 [sprTypes, sprLumps, hanging] = spriteTable();
-keep = bitand(thFlags, 2) > 0 & bitand(thFlags, 16) == 0 & ~isStart;
+skillBit = 2;                               % things flagged for this difficulty
+if skill <= 2, skillBit = 1; elseif skill >= 4, skillBit = 4; end
+keep = bitand(thFlags, skillBit) > 0 & bitand(thFlags, 16) == 0 & ~isStart;
 tKeep = find(keep);
 
 % Which sprite families does this map need?
@@ -184,7 +218,7 @@ for k = tKeep'
     j = find(sprTypes == thType(k), 1);
     if ~isempty(j), want{end + 1} = sprLumps{j}(1:4); end %#ok<AGROW>
 end
-if nargin >= 3, want = [want, extraSprites]; end
+want = [want, extraSprites];
 L.sprNames = unique(want(:));
 nSpr = numel(L.sprNames);
 sprId = containers.Map(L.sprNames, num2cell(1:nSpr));
@@ -198,7 +232,7 @@ for li = first:last
     nm = names{li};
     if numel(nm) < 6 || ~isKey(sprId, nm(1:4)), continue; end
     sid = sprId(nm(1:4));
-    [img, mask, lo, to] = decodePatch(lump(li));
+    [img, mask, lo, to] = wd_decodepatch(lump(li));
     imgs{end + 1, 1} = img;     %#ok<AGROW>
     masks{end + 1, 1} = mask;   %#ok<AGROW>
     L.texW(end + 1, 1) = size(img, 2);
@@ -242,7 +276,8 @@ T = struct('x', zeros(cap, 1), 'y', zeros(cap, 1), 'z', nan(cap, 1), 'ang', zero
     'hp', zeros(cap, 1), 'st', zeros(cap, 1), 'tic', inf(cap, 1), 'idx', ones(cap, 1), ...
     'dir', zeros(cap, 1), 'moveCount', zeros(cap, 1), 'reaction', zeros(cap, 1), ...
     'justHit', false(cap, 1), 'attacked', false(cap, 1), 'ambush', false(cap, 1), 'heard', false(cap, 1), ...
-    'vx', zeros(cap, 1), 'vy', zeros(cap, 1), 'gone', false(cap, 1), 'uid', zeros(cap, 1));
+    'vx', zeros(cap, 1), 'vy', zeros(cap, 1), 'gone', false(cap, 1), 'uid', zeros(cap, 1), ...
+    'target', zeros(cap, 1), 'threshold', zeros(cap, 1), 'spawnX', zeros(cap, 1), 'spawnY', zeros(cap, 1));
 for k = tKeep'
     j = find(sprTypes == thType(k), 1);
     if isempty(j), continue; end
@@ -252,6 +287,7 @@ for k = tKeep'
     if ~any(L.sprTex(sid, fr, :)), continue; end
     n = n + 1;
     T.x(n) = thX(k); T.y(n) = thY(k); T.ang(n) = deg2rad(thAng(k));
+    T.spawnX(n) = thX(k); T.spawnY(n) = thY(k);
     T.type(n) = thType(k); T.spr(n) = sid; T.fr(n) = fr;
     T.hang(n) = any(hanging == thType(k));
     T.uid(n) = n;
@@ -306,6 +342,8 @@ for k = 1:numel(imgs)
     L.atlasMask(L.texOff(k) + 1 : L.texOff(k) + sizes(k)) = masks{k}(:);
 end
 L.skyTex = find(strcmp(usedTex, skyName), 1);
+L.texFrame = (1:numel(imgs))';              % which picture shows in place of each texture
+L.texAnim = cellfun(@(seq) texIds(seq, usedTex), texSeqs, 'UniformOutput', false);
 L.texSwap = zeros(numel(imgs), 1);          % switch texture id -> its other state
 for k = find(startsWith(usedTex, 'SW1') | startsWith(usedTex, 'SW2'))'
     other = find(strcmp(usedTex, switchPartner(usedTex{k})), 1);
@@ -374,6 +412,11 @@ L.lnSecret = bitand(lnFlags, 32) > 0;
 L.mapName = mapName;
 L.nSectors = nSec;
 L.missingTextures = sum(missing);
+L.lnSeen = false(numel(rs), 1);             % lines shown on the automap
+L.scrollSegs = find(L.lnSpecial(sgLine) == I.scrollSpecial & sgSideIdx == 0);
+L.totals = [sum(L.things.mon > 0 & L.things.type ~= I.barrelType & L.things.type ~= I.lostSoulType), ...
+    sum(ismember(L.things.type, I.countItemTypes)), sum(L.secSpecial == I.secretSpecial)];
+L = wd_anim('init', L);
 end
 
 %% ===================== local helpers =====================
@@ -421,7 +464,7 @@ end
 end
 
 function c = picStruct(d)
-[img, mask, lo, to] = decodePatch(d);
+[img, mask, lo, to] = wd_decodepatch(d);
 c = struct('img', img, 'mask', mask, 'lo', lo, 'to', to);
 end
 
@@ -435,30 +478,6 @@ end
 
 function ids = texIds(names, list)
 [~, ids] = ismember(names, list);
-end
-
-function [img, mask, lo, to] = decodePatch(d)
-%DECODEPATCH  Decode a column-post "picture" lump.
-w  = double(typecast(d(1:2), 'int16'));
-h  = double(typecast(d(3:4), 'int16'));
-lo = double(typecast(d(5:6), 'int16'));
-to = double(typecast(d(7:8), 'int16'));
-cols = double(typecast(d(9 : 8 + 4*w), 'uint32'));
-img = zeros(h, w, 'uint8');
-mask = false(h, w);
-for c = 1:w
-    p = cols(c) + 1;
-    while d(p) ~= 255
-        topRow = double(d(p));
-        len = double(d(p + 1));
-        n = min(len, h - topRow);
-        if n > 0
-            img(topRow + (1:n), c) = d(p + 2 + (1:n));
-            mask(topRow + (1:n), c) = true;
-        end
-        p = p + len + 4;
-    end
-end
 end
 
 function [img, mask] = composeTexture(def, patchNames, idx, lump, cache)
@@ -477,7 +496,7 @@ for k = 1:n
     nm = patchNames{pi};
     if ~isKey(cache, nm)
         if ~isKey(idx, nm), continue; end
-        [pImg, pMask] = decodePatch(lump(idx(nm)));
+        [pImg, pMask] = wd_decodepatch(lump(idx(nm)));
         cache(nm) = {pImg, pMask};
     end
     entry = cache(nm);

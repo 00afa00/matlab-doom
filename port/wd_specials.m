@@ -108,6 +108,8 @@ switch rule.action
         return;                             % done in the monster's own move
     case 'stop'
         W = pauseLoopingMovers(L, W, L.lnTag(ln));
+    case {'light_brightest', 'light_255', 'light_35', 'light_strobe', 'light_lowest'}
+        L = changeLights(L, L.lnTag(ln), rule.action);
     otherwise
         [L, W, started] = startMovers(L, W, ln, rule);
 end
@@ -158,6 +160,30 @@ for s = sectors
     elseif isinf(W.movers(m).timer)
         W.movers(m).timer = 0;              % a stopped crusher or platform resumes
         started = true;
+    end
+end
+end
+
+function L = changeLights(L, tag, action)
+if tag == 0, return; end
+sectors = find(L.secTag == tag)';
+if strcmp(action, 'light_strobe')
+    L = wd_anim('strobe', L, sectors);
+    return;
+end
+for s = sectors
+    neighbours = unique([L.lnSecB(L.lnSecA == s); L.lnSecA(L.lnSecB == s)]);
+    neighbours(neighbours == 0 | neighbours == s) = [];
+    near = L.secLight(neighbours);
+    switch action
+        case 'light_255'
+            L.secLight(s) = 255;
+        case 'light_35'
+            L.secLight(s) = 35;
+        case 'light_brightest'
+            L.secLight(s) = max([near; 0]);
+        case 'light_lowest'
+            L.secLight(s) = min([near; L.secLight(s)]);
     end
 end
 end

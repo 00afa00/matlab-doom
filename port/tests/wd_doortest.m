@@ -302,7 +302,7 @@ assert(found, 'no walk-over line tested');
 
 %% --- Feature report across every map ---
 M0 = wd_loadwad(wad, 'E1M1');
-supported = find(~strcmp({M0.info.lines.trigger}, '')) - 1;
+supported = [find(~strcmp({M0.info.lines.trigger}, '')) - 1, M0.info.scrollSpecial];
 counts = containers.Map('KeyType', 'double', 'ValueType', 'double');
 mapsWith = containers.Map('KeyType', 'double', 'ValueType', 'double');
 res = zeros(numel(maps), 3); total = 0; sup = 0; monsters = 0;

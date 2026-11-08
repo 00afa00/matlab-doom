@@ -56,6 +56,8 @@ TRY_LIMIT = 2;
 
 outcome = '';
 detail = '';
+waited = 0;
+restarts = 0;
 applyBossRule();
 removeMonsters();
 if W.exit > 0, outcome = 'boss'; detail = 'the boss rule ends this map'; end
@@ -64,13 +66,22 @@ while isempty(outcome)
     if toc(wallStart) > wallLimit, outcome = 'timeout'; break; end
     [path, goal] = search(@(state) findGoal(state));
     if isempty(goal)
-        if hasMovers()
+        % Something may be about to change, but a sector can also wait for ever.
+        if hasMovers() && waited < 20
+            waited = waited + 1;
             waitFrames(35);
+            continue;
+        end
+        % The way out may be a lift or switch already tried, now from somewhere new.
+        if restarts < 3
+            restarts = restarts + 1;
+            tried(:) = 0;
             continue;
         end
         outcome = 'stuck';
         break;
     end
+    waited = 0;
     note('goal %s line %d at frame %d', goal.kind, goal.line, frames);
     if ~follow(path)
         continue;       % something moved or got in the way: look again from here
@@ -227,14 +238,17 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
     end
 
     function rideLift(tag)
-        % The lift is down for three seconds: wait for that, get on, and ride it up.
+        % The lift is down for three seconds: wait for that, get on, and ride it up. A
+        % bot that called it from the top wants to go down, so it gets off at the bottom.
         secs = find(L.secTag == tag & tag > 0);
         if isempty(secs), return; end
+        fromAbove = p.z - EYE >= max(L.secFloor(secs)) - 24;
         waitForTag(tag, 8);
         if ~any(secs == wd_sector(L, p.x, p.y))
             [path, goal] = search(@(state) enterGoal(state, secs));
             if isempty(goal) || ~follow(path), return; end
         end
+        if fromAbove, return; end
         for t = 1:35 * 10
             if W.exit > 0 || ~any(ismember([W.movers.sec], secs)), return; end
             waitFrames(1);
@@ -249,7 +263,7 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
     function goal = enterGoal(state, secs)
         goal = [];
         if any(secs == wd_sector(L, state.x, state.y))
-            goal = struct('kind', 'enter', 'line', 0, 'special', 0, 'tag', 0, 'ang', 0);
+            goal = struct('kind', 'enter', 'line', 0, 'special', 0, 'tag', 0, 'ang', 0, 'rank', 1);
         end
     end
 
@@ -264,7 +278,7 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
                 feet = state.z - EYE;
                 z = L.secFloor(T.sec(j));
                 if d(1) == 12 && ~W.keys(d(2)) && z - feet <= 56 && z - feet >= -8
-                    goal = struct('kind', 'key', 'line', j, 'special', 0, 'tag', 0, 'ang', 0);
+                    goal = struct('kind', 'key', 'line', j, 'special', 0, 'tag', 0, 'ang', 0, 'rank', 2);
                     return;
                 end
             end
@@ -277,20 +291,17 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
                 rule = L.info.lines(L.lnSpecial(ln) + 1);
                 if strcmp(rule.action, 'teleport') && ~fromFront(c), continue; end
                 if rule.key > 0 && ~W.keys(rule.key), continue; end
-                goal = struct('kind', 'walk', 'line', ln, 'special', L.lnSpecial(ln), 'tag', L.lnTag(ln), 'ang', 0);
+                goal = struct('kind', 'walk', 'line', ln, 'special', L.lnSpecial(ln), 'tag', L.lnTag(ln), ...
+                    'ang', 0, 'rank', lineRank(rule, ln));
                 return;
             end
         end
         % Lines within reach of this state.
-        for ln = pressGoals'
+        for ln = pressGoals(hypot(pressMidX - state.x, pressMidY - state.y) <= pressReach)'
             rule = L.info.lines(L.lnSpecial(ln) + 1);
             if rule.key > 0 && ~W.keys(rule.key), continue; end
             isShot = strcmp(rule.trigger, 'shoot');
             range = 64 + isShot * 1000;
-            len = sqrt(L.lnLen2(ln));
-            if hypot(L.lnX1(ln) + L.lnDX(ln) / 2 - state.x, L.lnY1(ln) + L.lnDY(ln) / 2 - state.y) > range + len / 2
-                continue;
-            end
             onFront = (state.x - L.lnX1(ln)) * L.lnDY(ln) - (state.y - L.lnY1(ln)) * L.lnDX(ln) > 0;
             if ~onFront && ~isShot, continue; end
             for along = [0.5 0.25 0.75]
@@ -301,10 +312,21 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
                     kind = 'press';
                     if isShot, kind = 'shoot'; end
                     goal = struct('kind', kind, 'line', ln, 'special', L.lnSpecial(ln), ...
-                        'tag', L.lnTag(ln), 'ang', atan2(ty - state.y, tx - state.x));
+                        'tag', L.lnTag(ln), 'ang', atan2(ty - state.y, tx - state.x), 'rank', lineRank(rule, ln));
                     return;
                 end
             end
+        end
+    end
+
+    function r = lineRank(rule, ln)
+        % An exit first. Then something new before something already tried.
+        if startsWith(rule.action, 'exit')
+            r = 1;
+        elseif tried(ln) == 0
+            r = 3;
+        else
+            r = 4;
         end
     end
 
@@ -336,6 +358,10 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
 %% ---- looking ahead: wd_move on a copy, with usable doors open ----
     function [path, goal] = search(goalTest)
         [walkGoals, pressGoals] = goalLines();
+        pressMidX = L.lnX1(pressGoals) + L.lnDX(pressGoals) / 2;
+        pressMidY = L.lnY1(pressGoals) + L.lnDY(pressGoals) / 2;
+        shots = strcmp({L.info.lines(L.lnSpecial(pressGoals) + 1).trigger}', 'shoot');
+        pressReach = 64 + shots * 1000 + sqrt(L.lnLen2(pressGoals)) / 2;
         M = openDoors();
         % A coarse look first. The finer one is for gaps that need an exact line. A step
         % must be long enough to leave its grid cell, or the search dies in corridors.
@@ -370,25 +396,29 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
         MAX_NODES = 60000;
         xs = zeros(MAX_NODES, 1); ys = xs; zs = xs; falls = xs; stand = xs; parents = xs; angs = xs;
         midX = xs; midY = xs;
+        inAir = xs;                 % how far the current fall has dropped
+        dropped = false(MAX_NODES, 1);
         xs(1) = p.x; ys(1) = p.y; zs(1) = p.z;
         if isfield(p, 'fallSpeed'), falls(1) = p.fallSpeed; end
         if isfield(p, 'standingIn'), stand(1) = p.standingIn; end
         seen = containers.Map('KeyType', 'double', 'ValueType', 'logical');
+        nearby = containers.Map('KeyType', 'double', 'ValueType', 'any');
         seen(stateKey(p.x, p.y, p.z, cell)) = true;
         count = 1;
         head = 1;
         path = zeros(0, 3);
         goal = goalTest(struct('x', p.x, 'y', p.y, 'z', p.z, 'oldX', [], 'oldY', []));
-        if ~isempty(goal), return; end
+        if ~isempty(goal) && goal.rank == 1, return; end
         in = struct('fwd', 1, 'strafe', 0, 'turn', 0, 'run', 1);
         q = struct('x', 0, 'y', 0, 'ang', 0, 'z', 0, 'fallSpeed', 0, 'standingIn', 0);
         while head <= count && count < MAX_NODES
+            Mhere = nearbyLevel(M, nearby, xs(head), ys(head));
             for d = dirs
                 q.x = xs(head); q.y = ys(head); q.z = zs(head); q.ang = d;
                 q.fallSpeed = falls(head); q.standingIn = stand(head);
-                q = wd_move(M, q, in, DT);
+                q = wd_move(Mhere, q, in, DT);
                 middle = [q.x, q.y];
-                if framesPerStep == 2, q = wd_move(M, q, in, DT); end
+                if framesPerStep == 2, q = wd_move(Mhere, q, in, DT); end
                 if q.x == xs(head) && q.y == ys(head) && q.z == zs(head), continue; end
                 key = stateKey(q.x, q.y, q.z, cell);
                 if isKey(seen, key), continue; end
@@ -398,10 +428,19 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
                 falls(count) = q.fallSpeed; stand(count) = q.standingIn;
                 parents(count) = head; angs(count) = d;
                 midX(count) = middle(1); midY(count) = middle(2);
-                goal = goalTest(struct('x', q.x, 'y', q.y, 'z', q.z, 'oldX', xs(head), 'oldY', ys(head)));
-                if ~isempty(goal)
+                if q.fallSpeed > 0
+                    inAir(count) = inAir(head) + max(0, zs(head) - q.z);
+                end
+                dropped(count) = dropped(head) || inAir(count) > 24;
+                found = goalTest(struct('x', q.x, 'y', q.y, 'z', q.z, 'oldX', xs(head), 'oldY', ys(head)));
+                % Breadth first, so the first of a rank is the nearest. The search goes on
+                % for an exit: heading for the nearest switch can drop the bot into a pit
+                % it cannot leave, when it could have walked straight to the exit.
+                if ~isempty(found) && dropped(count), found.rank = found.rank + 0.5; end
+                if ~isempty(found) && (isempty(goal) || found.rank < goal.rank)
+                    goal = found;
                     path = trace(count);
-                    return;
+                    if goal.rank == 1, return; end    % nothing can beat a level exit
                 end
                 if count >= MAX_NODES, break; end
             end
@@ -424,7 +463,33 @@ r = struct('map', name, 'outcome', outcome, 'gameSeconds', frames * DT, ...
         end
     end
 
-    walkGoals = []; pressGoals = [];    %#ok<NASGU> shared with the nested functions above
+    walkGoals = []; pressGoals = []; pressMidX = []; pressMidY = []; pressReach = []; %#ok<NASGU> shared above
+end
+
+function Mhere = nearbyLevel(M, nearby, x, y)
+% wd_move looks at every line of the level, which is most of the search's time. Walking
+% only ever meets what is close, so it gets a copy of the level with just that in it.
+SIZE = 128; MARGIN = 80;    % far more than a step or two, plus the player's radius
+cx = floor(x / SIZE); cy = floor(y / SIZE);
+key = (cx + 1000) * 10000 + cy + 1000;
+if isKey(nearby, key)
+    Mhere = nearby(key);
+    return;
+end
+x0 = cx * SIZE - MARGIN; x1 = (cx + 1) * SIZE + MARGIN;
+y0 = cy * SIZE - MARGIN; y1 = (cy + 1) * SIZE + MARGIN;
+ex = M.lnX1 + M.lnDX; ey = M.lnY1 + M.lnDY;
+near = max(M.lnX1, ex) >= x0 & min(M.lnX1, ex) <= x1 & max(M.lnY1, ey) >= y0 & min(M.lnY1, ey) <= y1;
+Mhere = M;
+for f = {'lnX1', 'lnY1', 'lnDX', 'lnDY', 'lnLen2', 'lnBlock', 'lnMaxFloor', 'lnGap'}
+    Mhere.(f{1}) = M.(f{1})(near);
+end
+T = M.things;
+if ~isempty(T.x)
+    close = T.solid & T.x >= x0 & T.x <= x1 & T.y >= y0 & T.y <= y1;
+    Mhere.things = struct('x', T.x(close), 'y', T.y(close), 'r', T.r(close), 'solid', T.solid(close));
+end
+nearby(key) = Mhere; %#ok<NASGU> a handle object: the caller's map keeps it
 end
 
 function k = stateKey(x, y, z, cell)

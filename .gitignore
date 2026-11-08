@@ -4,3 +4,6 @@
 *.mex*
 slprj/
 *.png
+saves/
+.claude-flow/
+.swarm/
