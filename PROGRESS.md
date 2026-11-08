@@ -7,7 +7,40 @@ Bu not 2026-11-03'te sonradan yazıldı. Geliştirme tek bir commit'te (`8c6b76b
 oturumun kaydı bu makinede olmadığı için geçmiş adımlar ve alınan kararlar burada yok. Aşağıdakiler
 yalnızca koddan ve test çıktısından doğrulanmış bilgilerdir.
 
-## Şu anki durum (2026-11-03, MATLAB R2026b)
+Depoda iki motor var. Aşağıda önce `vanilla/` (asıl yön), sonra eski motor `port/` anlatılıyor.
+
+## vanilla/: C kaynağından birebir port (2026-11-08)
+
+`linuxdoom-1.10` kaynağının satır satır MATLAB çevirisi: 55 C dosyası için 55 klasör, 535 `.m`
+dosyası. Ayrıntılar `vanilla/README.md`, çeviri kuralları `vanilla/CONVENTIONS.md` içinde.
+5 Kasım'da yazıldı, 8 Kasım'da `5eac475` ile commit edildi. O oturumun kaydı bu makinede yok.
+
+Testler referans programı `C:\Users\afaru\matlab-doom-ref` klasöründe arar. Bu klasör depoda yoktur.
+2026-11-08'de testlerin hepsi geçti:
+
+| Test | Sonuç |
+|---|---|
+| `vd_demotest` | demo1, demo2 ve demo3 için 5026, 3836 ve 2134 tic C ile aynı, saniyede 550-840 tic |
+| `vd_rendertest` | demo1'de 10 kare, 0 piksel fark. Kare başına 2,9 ms, en yavaşı 315 ms |
+| `vd_hudtest` | Durum çubuğu, `hudkeys` (379 kare) ve `deathkeys` (1579 kare) aynı |
+| `vd_gametests` | 23 senaryo aynı: menü, kayıt ve yükleme, bölüm sonu, finale, Freedoom E2M8/E3M8/E4M1/E2M9 |
+| `vd_soundtrace` | Üç demoda 732, 441 ve 276 ses aynı. Argümanla çalışır: `vd_soundtrace('C:\Users\afaru\matlab-doom-ref\trace\sound')` |
+| `vd_soundtest`, `vd_musictest`, `vd_windowtest` | Geçti. Ekrana çizim medyan 4,8 ms |
+
+Bazı senaryolarda birkaç pikselde fark var. Bunlar, C'nin ayırmadığı bellekten okuduğu piksellerdir ve
+test bunları bilerek kabul ediyor (bkz. `vanilla/README.md`).
+
+Doğrulanmayanlar: gerçek klavye ve fareyle oynamak, sesi kulakla dinlemek, Doom 2 yolları, tam sürümün
+sonraki bölümleri, DOS 1.9 ile karşılaştırma. Ağ kodu çevrilmedi.
+
+Sıradaki adımlar:
+
+1. Elle oynamak: `oyna_orijinal -warp 1 1`. Tuşları, fareyi ve sesi denemek.
+2. Kare süresini gerçek oyunda ölçmek. Testteki 2,9 ms ortalama, ama en yavaş kare 315 ms.
+3. Doom 2 ve tam sürüm bölümlerini referansa karşı test etmek (`doomu.wad` referans klasöründe var).
+4. `port/`'u dondurup dondurmamaya karar vermek.
+
+## port/: eski motor, durum (2026-11-03, MATLAB R2026b)
 
 - Doom biçimindeki WAD haritaları saf MATLAB ile oynanıyor: BSP görüntü, silahlar, canavarlar, kapı,
   asansör, zemin, ışınlanma ve bölüm geçişi var.
@@ -121,3 +154,7 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   (toolbox gerekmiyor); Java sesi yoksa oyun sessiz çalışır. Oyun ses isteklerini `W.sfx` kuyruğuna yazıyor, ana
   döngü boşaltıyor. Ses başlatma medyan 0,27 ms, nadiren 236 ms'ye kadar sıçrıyor. MATLAB Online'da denenmedi. Sesler
   kulakla dinlenmedi. Ayrıca `wd_playtest` eklendi.
+- **2026-11-08:** `vanilla/` (5 Kasım'da yazılmış, commit edilmemişti) `port/vanilla` dalına commit edildi
+  (`5eac475`). `.claude-flow/` ve `.swarm/` `.gitignore`'a eklendi. vanilla testlerinin hepsi geçti, sonuçlar
+  yukarıda. Bu notun port/ bölümü 3 Kasım'dan beri güncellenmedi: `b068e98` (menüler, zorluk seviyeleri,
+  automap, kayıtlar, infighting, harita animasyonu) ve `a2460b6` (bot düzeltmesi) burada anlatılmıyor.
