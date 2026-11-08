@@ -1,65 +1,73 @@
-# Doom, kaynak kodundan MATLAB'a çeviri
+# Doom, translated from its source code to MATLAB
 
-Bu klasör, id Software'in 1997'de açtığı Doom C kaynağının (`linuxdoom-1.10`) satır satır saf MATLAB
-çevirisidir. Toolbox ve MEX gerekmez. Ses ve müzik MATLAB'ın içindeki Java ile çalar. Üst klasördeki
-`port/` ayrı, daha eski ve benzetme bir motordur, buradaki kodla ilgisi yoktur.
+This folder is a line-by-line, pure MATLAB translation of the Doom C source that id Software released
+in 1997 (`linuxdoom-1.10`). No toolboxes and no MEX files are needed. Sound and music play through
+MATLAB's built-in Java. `port/`, in the parent folder, is a separate, older engine that imitates the
+game. It shares no code with this one.
 
-## Çalıştırma
+## Running
 
 ```matlab
 cd C:\Users\afaru\matlab-doom\vanilla
-doom                                   % başlık ekranından başlar
-doom('C:\yol\DOOM.WAD')                % kendi WAD dosyanla
-doom('-warp', '1', '3', '-skill', '4') % Doom'un kendi parametreleri
+doom                                   % starts at the title screen
+doom('C:\path\DOOM.WAD')               % with your own WAD file
+doom('-warp', '1', '3', '-skill', '4') % Doom's own parameters
 ```
 
-Windows'ta üst klasördeki `oyna_orijinal.bat` da aynı işi yapar.
+On Windows, `oyna_orijinal.bat` in the parent folder does the same.
 
-`doom` önce `..\..\matlab-doom-ref\wad\doom1.wad` dosyasına bakar, yoksa Freedoom'u açar. Tam oyun için
-kendi `DOOM.WAD` dosyan gerekir. Kayıtlar ve ayarlar üst klasördeki `saves/` içine yazılır.
+`doom` first looks for `..\..\matlab-doom-ref\wad\doom1.wad` and otherwise opens Freedoom. The full game
+needs your own `DOOM.WAD`. Saves and settings are written to `saves/` in the parent folder.
 
-Tuşlar Doom'un kendi tuşlarıdır: oklar yürüme ve dönme, Ctrl ateş, Space kapı ve düğme, Shift koşma,
-Alt yan yürüme, 1-7 silah, Tab harita, Esc menü. Pencereye tıklamak fareyi tutar. Esc, Windows tuşu veya
-Alt+Tab fareyi geri verir. Başka bir pencere odağı başka yolla alırsa imleç pencerede kalabilir, Esc'e bas.
+The keys are Doom's own: arrows to move and turn, Ctrl to fire, Space for doors and switches, Shift to
+run, Alt to strafe, 1-7 for weapons, Tab for the automap, Esc for the menu. The full list of keys, mouse
+buttons, automap keys and parameters is in the parent folder's `README.md`. Clicking the window
+captures the mouse. Esc, the Windows key or Alt+Tab releases it. If another window takes the focus some
+other way, the pointer may stay in the window: press Esc.
 
-## Doğrulama
+## Verification
 
-Doğruluk ölçütü C kodunun kendisidir. `tools/reftrace/build.sh`, C kaynağını penceresiz derler. Bu program
-her oyun adımının durumunu ve her karenin piksel özetini yazar, dosyadan tuş da okuyabilir. Testler aynı
-girdiyi MATLAB'a verip her adımı ve her kareyi karşılaştırır. Bu araç yalnızca geliştirme içindir, oyun
-için gerekmez.
+The measure of correctness is the C code itself. `tools/reftrace/build.sh` builds the C source without
+a window. That program writes the state of every game tic and a pixel hash of every frame, and it can
+also read keys from a file. The tests give MATLAB the same input and compare every tic and every frame.
+This tool is only for development and is not needed to play.
 
-| Test | Karşılaştırdığı |
+| Test | What it compares |
 |---|---|
-| `tests/vd_demotest` | Demolarda her oyun adımının durumu |
-| `tests/vd_rendertest` | Demo karelerinde 3B görüntünün pikselleri |
-| `tests/vd_hudtest` | Durum çubuğu, mesajlar, automap, hileler |
-| `tests/vd_gametests` | Tüm oyun: menü, kayıt, bölüm sonu, oyun sonu, kare kare |
-| `tests/vd_soundtrace` | Çalınan seslerin sırası |
-| `tests/vd_musictest` | MUS müziklerinin MIDI'ye çevrilmesi |
-| `tests/vd_windowtest` | Pencere ve tuş eşlemesi |
+| `tests/vd_demotest` | The state at every game tic of the demos |
+| `tests/vd_rendertest` | The pixels of the 3D view in demo frames |
+| `tests/vd_hudtest` | Status bar, messages, automap, cheats |
+| `tests/vd_gametests` | The whole game: menu, saves, level end, game end, frame by frame |
+| `tests/vd_soundtrace` | The order of the sounds played. Takes the folder of sound logs: `vd_soundtrace('C:\Users\afaru\matlab-doom-ref\trace\sound')` |
+| `tests/vd_soundtest` | Sound channels and the mixer's arithmetic |
+| `tests/vd_musictest` | Converting MUS music to MIDI |
+| `tests/vd_windowtest` | The window and the key mapping |
 
-Testler referans programı `C:\Users\afaru\matlab-doom-ref` klasöründe arar. Bu klasör depoda değildir,
-çünkü içinde indirilen kaynaklar ve WAD dosyaları vardır.
+The tests look for the reference program in `C:\Users\afaru\matlab-doom-ref`. That folder is not in the
+repository, because it holds downloaded sources and WAD files.
 
-## Bilinen farklar ve doğrulanmayanlar
+## Known differences and what is not checked
 
-- **Tanımsız C davranışı:** Birkaç pikselde C, ayırmadığı bellekten okur. Bir sprite sütunu lump'ının
-  sonunu aşar, düşük ayrıntıda da ilklenmemiş kırpma dizisi okunur. Bu değerler bellek durumuna bağlıdır.
-  MATLAB sıfır okur. Testler yalnızca tam bu pikselleri kabul eder, diğer her fark testi düşürür.
-- **Referans 1.10'dur:** Orijinal DOS sürümü 1.9 ile ayrıca karşılaştırılmadı.
-- **Bellek taşmaları:** C'nin taşan dizileri, sayaçları (`MAXSPECIALCROSS`, `MAXINTERCEPTS`) bellek bozarak
-  etkiler. Burada dizi büyüktür, bozulma taklit edilmez. Bu taşmayı kullanan kayıtlar farklı oynayabilir.
-- **Ağ:** Çok oyunculu ağ kodu çevrilmedi.
-- **Kayıt dosyaları:** İçeriği C ile aynı davranır, ama dosya biçimi farklıdır. C sürümünün kayıtları açılmaz.
-- **Doğrulanmayanlar:** Doom 2 yolları, tam sürümün sonraki bölümleri, gerçek klavye ve fare, duyarak ses.
+- **Undefined C behaviour:** in a few pixels C reads memory it never allocated. A sprite column runs past
+  the end of its lump, and in low detail an uninitialised clipping array is read. Those values depend on
+  the state of memory. MATLAB reads zero. The tests accept exactly these pixels, and any other difference
+  fails them.
+- **The reference is 1.10:** it has not been compared separately with the original DOS version 1.9.
+- **Memory overflows:** C's overflowing arrays and counters (`MAXSPECIALCROSS`, `MAXINTERCEPTS`) have
+  effects by corrupting memory. Here the arrays are large and the corruption is not imitated. Demos that
+  rely on this overflow may play differently.
+- **Network:** the multiplayer network code is not translated.
+- **Save files:** their content behaves the same as in C, but the file format is different. Saves from
+  the C version do not open.
+- **Not checked:** the Doom 2 code paths, the later episodes of the full game, a real keyboard and mouse,
+  and listening to the sound.
 
-## Klasörler
+## Folders
 
-Her C dosyasının aynı adda bir klasörü vardır: `p_map/`, `r_segs/` gibi. Her işlev C'deki adını taşır.
-Çeviri kuralları `CONVENTIONS.md` içindedir. C'deki tüm genel değişkenler `DoomState.m` içindedir.
-`tools/` tabloları C kaynağından üretir, `data/` üretilen tablolardır.
+Every C file has a folder of the same name: `p_map/`, `r_segs/` and so on. Every function keeps its C
+name. The translation rules are in `CONVENTIONS.md`. All of C's global variables are in `DoomState.m`.
+`tools/` builds the tables from the C source, and `data/` holds the generated tables.
 
-## Lisans
+## License
 
-GNU GPL sürüm 2, üst klasördeki `COPYING` dosyasına bakın. Kaynak kod: id Software, 1993-1997.
+GNU GPL version 2, see `COPYING` in the parent folder. Source code: id Software, 1993-1997.
