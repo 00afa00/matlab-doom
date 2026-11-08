@@ -5,3 +5,5 @@
 slprj/
 *.png
 saves/
+.claude-flow/
+.swarm/

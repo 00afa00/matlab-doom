@@ -1,0 +1,27 @@
+function I_InitSound(d)
+%I_INITSOUND  Opens the sound output and music. With no device, or a fake clock, all stays silent.
+%   Sound effects are mixed as Doom's mixer does, at 11025 Hz in 16 bit stereo, and written to
+%   one Java line, which plays them in its own thread. Reading a sample is left until first use.
+d.snd_on = false;
+d.mus_on = false;
+I_SetChannels(d);
+if d.fakeclock || ~usejava('jvm'), return; end
+if isempty(d.snd_data)
+    d.snd_data = cell(d.E.NUMSFX, 1);
+    d.snd_rate = zeros(d.E.NUMSFX, 1);
+end
+try
+    fmt = javax.sound.sampled.AudioFormat(single(11025), int32(16), int32(2), true, false);
+    line = javax.sound.sampled.AudioSystem.getSourceDataLine(fmt);
+    line.open(fmt, int32(11024));   % half a second, in 4 byte frames
+    line.start();
+    % Only the first write takes long, about 100 ms. Make it here, not during play.
+    line.write(zeros(1, 4, 'int8'), int32(0), int32(4));
+    d.snd_line = line;
+    d.snd_bufbytes = line.getBufferSize();
+    d.snd_on = true;
+catch err
+    fprintf('No sound: %s\n', strtok(err.message, newline));
+end
+I_InitMusic(d);
+end

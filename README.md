@@ -1,5 +1,11 @@
 # MATLAB DOOM
 
+İki motor var. `vanilla/` Doom'un C kaynağından satır satır çevrilen birebir porttur, açıklaması
+`vanilla/README.md` içinde, `oyna_orijinal.bat` ile açılır. Bu dosyanın geri kalanı ilk motor olan
+`port/` içindir, `oyna.bat` ile açılır.
+
+`vanilla/` ve `COPYING` GNU GPL sürüm 2 lisanslıdır.
+
 Doom biçimindeki WAD dosyalarını saf MATLAB ile oynatan bir motor. Toolbox gerekmez.
 Varsayılan oyun verisi Freedoom 0.13.0'dır, lisansı `wad/FREEDOOM-COPYING.txt` içindedir.
 
@@ -37,7 +43,8 @@ klasörüne yazılır ve yalnızca yapıldıkları WAD dosyasıyla açılır.
 ```
 matlab-doom/
   wad/          oyun verisi
-  port/         oyunun kendisi
+  vanilla/      C kaynağından çevrilen birebir port
+  port/         ilk motor
     tests/      testler
   saves/        kayıtlı oyunlar, ilk kayıtta oluşur
   raycaster/    ilk denememiz olan bağımsız küçük oyun (doom.m)
