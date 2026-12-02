@@ -13,6 +13,9 @@ The repository holds two separate engines:
 | `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `oyna_orijinal.bat` |
 | `port/` | The first engine, which plays Doom-format WAD files. It has its own structure and uses Doom's rules and values | `oyna.bat` |
 
+The `.bat` files use the MATLAB on your PATH, or else one in `Program Files\MATLAB`. The project has been
+tested with MATLAB R2026b.
+
 The default game data is Freedoom 0.13.0. Its license is in `wad/FREEDOOM-COPYING.txt`. To play the
 original game, use your own `DOOM.WAD`.
 
@@ -23,7 +26,7 @@ This project was developed with the help of Claude (Anthropic), using Claude Cod
 ## vanilla/: the source port
 
 ```matlab
-cd C:\Users\afaru\matlab-doom\vanilla
+cd matlab-doom\vanilla
 doom                                   % title screen
 doom('C:\path\DOOM.WAD')               % your own WAD file
 doom('-warp', '1', '3', '-skill', '4') % Doom's own command-line parameters
@@ -32,7 +35,7 @@ doom('-warp', '1', '3', '-skill', '4') % Doom's own command-line parameters
 On Windows, `oyna_orijinal.bat` does the same and passes its parameters to Doom, for example
 `oyna_orijinal -warp 1 3`.
 
-`doom` first looks for the shareware `doom1.wad` in `C:\Users\afaru\matlab-doom-ref\wad\` and
+`doom` first looks for the shareware `doom1.wad` in `matlab-doom-ref\wad\`, next to the `matlab-doom` folder, and
 otherwise opens `wad\freedoom1.wad`. The game opens in a 960 by 720 window (smaller if the screen is),
 showing Doom's 320 by 200 picture at 4:3. Closing the window ends the game.
 
@@ -106,7 +109,7 @@ Doom's own command-line parameters work, for example:
 ### Tests
 
 The tests compare the game with a build of the C source, which is kept outside the repository in
-`C:\Users\afaru\matlab-doom-ref`. See `vanilla/README.md` for the tests, the known differences and
+a `matlab-doom-ref` folder next to `matlab-doom`. See `vanilla/README.md` for the tests, the known differences and
 what has not been checked yet. The translation rules are in `vanilla/CONVENTIONS.md`.
 
 On 2026-11-08 all of them passed: the three shareware demos match C at every tic, the 3D view matches
@@ -126,7 +129,7 @@ frame by frame.
 ## port/: the first engine
 
 ```matlab
-cd C:\Users\afaru\matlab-doom\port
+cd matlab-doom\port
 doomwad                              % title screen and menu
 doomwad('E2M2')                      % one map, medium skill, no menu
 doomwad('', 'C:\path\DOOM.WAD')      % your own WAD file, with the menu
@@ -182,7 +185,7 @@ special does is defined in a single line.
 ### Tests
 
 ```matlab
-cd C:\Users\afaru\matlab-doom\port\tests
+cd matlab-doom\port\tests
 wd_selftest      % map loading, rendering, no walking through walls
 wd_doortest      % doors, lifts, keys, switches
 wd_combattest    % weapons, items, monsters, damage
