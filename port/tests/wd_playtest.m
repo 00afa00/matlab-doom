@@ -11,6 +11,10 @@ function results = wd_playtest(maps, wallLimit, verbose)
 %   it says nothing about fights. A map's boss rule is applied at the start, because
 %   there is no boss to kill. Shootable lines fire when the bot has a clear line to
 %   them, without using a weapon. This is slow, so it is not part of the other suites.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, '..'));
 wad = fullfile(here, '..', '..', 'wad', 'freedoom1.wad');

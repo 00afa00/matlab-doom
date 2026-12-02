@@ -2,6 +2,10 @@ function [hits, fromFront] = wd_crossed(L, x0, y0, x1, y1, lines)
 %WD_CROSSED  Which of LINES does the step from (x0,y0) to (x1,y1) cross?
 %   HITS is a column of line numbers. FROMFRONT says, for each, whether the step
 %   started on the line's front side.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 lines = lines(:);
 if isempty(lines)
     hits = zeros(0, 1);

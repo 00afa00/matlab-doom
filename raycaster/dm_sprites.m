@@ -3,6 +3,10 @@ function S = dm_sprites()
 %   S.list{k}  : struct with .rgb (64x64x3) and .alpha (64x64 logical)
 %                k = 1 imp, 2 corpse, 3 ammo clip, 4 medikit
 %   S.gun, S.gunFlash : struct with .rgb and .alpha (double 0..1)
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 N = 64;
 rng(3, 'twister');
 [X, Y] = meshgrid(0:N-1, 0:N-1);

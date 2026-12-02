@@ -2,6 +2,11 @@ function R_InitSprites(d, namelist)
 %R_INITSPRITES  Builds the sprite rotation tables from the lump names (R_InitSpriteDefs).
 %   Sprite lump names are 4 characters for the actor, a letter for the frame, and a number
 %   for the rotation. A flippable sprite has another letter and number. Errors are C's.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 numsprites = numel(namelist);
 d.numsprites = numsprites;
 d.spr_numframes = zeros(numsprites, 1);

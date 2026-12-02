@@ -1,5 +1,10 @@
 function pl = R_CheckPlane(d, pl, start, stop)
 %R_CHECKPLANE  The same visplane if it can hold this range of columns, otherwise a new copy of it.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 minx = d.pl_minx(pl);
 maxx = d.pl_maxx(pl);
 if start < minx

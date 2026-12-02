@@ -1,6 +1,10 @@
 function vd_windowtest()
 %VD_WINDOWTEST  The window with a test picture, its events and hashes, and speed.
 %   Runs the callbacks directly. The real pointer is not moved and no key is pressed.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);
 vd_path();

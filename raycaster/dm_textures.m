@@ -2,6 +2,10 @@ function T = dm_textures()
 %DM_TEXTURES  Procedural 64x64 wall / floor / ceiling textures (no image files).
 %   T.atlas : 64 x 256 x 3  (brick | stone | tech | hell)
 %   T.floor, T.ceil, T.exit : 64 x 64 x 3
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 N = 64;
 rng(42, 'twister');
 [X, Y] = meshgrid(0:N-1, 0:N-1);

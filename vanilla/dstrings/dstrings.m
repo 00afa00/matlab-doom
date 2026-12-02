@@ -1,6 +1,11 @@
 function S = dstrings()
 %DSTRINGS  The printed strings of d_englsh.h and dstrings.c: S.STSTR_DQDON, S.endmsg{k}.
 %   Written by tools/build_strings.m from the C source. Do not edit.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 persistent T
 if ~isempty(T), S = T; return; end
 S.D_DEVSTR = ['Development mode ON.' 10];

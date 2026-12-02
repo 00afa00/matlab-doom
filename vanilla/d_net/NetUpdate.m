@@ -4,6 +4,11 @@ function NetUpdate(d)
 %   reads, but input is taken, turnheld and the like change, and maketic runs ahead of
 %   gametic. That is why the reference's keys act some tics late. Without singletics the clean
 %   TryRunTics does all of this itself.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if ~d.singletics
     return;
 end

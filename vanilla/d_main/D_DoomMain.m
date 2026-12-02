@@ -2,6 +2,11 @@ function D_DoomMain(d, args)
 %D_DOOMMAIN  C's D_DoomMain, up to the call of D_DoomLoop, which the caller makes. D_RunFrame
 %   then runs the game. d comes from G_NewState(); set d.iwadpath, d.savedir, d.singletics
 %   or d.fakeclock on it first if wanted. args is a cell of strings, as on the command line.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 if nargin >= 2 || isempty(d.myargv)
     if nargin < 2, args = {}; end

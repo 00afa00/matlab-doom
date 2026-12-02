@@ -1,6 +1,11 @@
 function R_StoreWallRange(d, start, stop)
 %R_STOREWALLRANGE  A wall segment will be drawn between start and stop pixels (inclusive).
 %   The columns are queued for R_FlushColumns, in C's order.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 ANG90 = 1073741824;
 ANG180 = 2147483648;
 

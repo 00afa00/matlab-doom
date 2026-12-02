@@ -1,3 +1,5 @@
+/* Copyright (C) 2026 A.F.A. Part of matlab-doom.
+   Free software under the GNU General Public License version 2, with no warranty. See COPYING. */
 /* A system layer with no window, sound or network, for the reference trace.
    Part of a build of id Software's Doom source, GPL version 2. See build.sh. */
 #include <stdio.h>

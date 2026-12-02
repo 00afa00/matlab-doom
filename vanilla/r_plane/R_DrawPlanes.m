@@ -1,5 +1,10 @@
 function R_DrawPlanes(d)
 %R_DRAWPLANES  At the end of each frame. Spans and sky columns are queued, then drawn.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if d.ds_p > 256
     error('doom:R_DrawPlanes', 'R_DrawPlanes: drawsegs overflow (%d)', d.ds_p);
 end

@@ -1,5 +1,10 @@
 function bi = STlib_updateBinIcon(d, bi, refresh)
 %STLIB_UPDATEBINICON  Draw the picture, or erase it, if the value changed or on a refresh.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 val = bi.val(d);
 if bi.on(d) && (bi.oldval ~= val || refresh)
     P = W_CachePatch(d, bi.p);

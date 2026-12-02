@@ -8,6 +8,10 @@ function vd_hudtest(demoDump)
 %   Key scripts, in -warp games from D_DoomMain: vd_framecompare compares every whole frame, with
 %   the automap's keys, the cheats and their messages, death with the automap open, and a level
 %   change. The reference's frames are made if they are missing. See hudKeys and deathKeys.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
 addpath(root);

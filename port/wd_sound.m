@@ -11,6 +11,9 @@ function A = wd_sound(cmd, A, varargin)
 %   Where Java audio is missing, as on a machine with no sound device, A.on is false
 %   and every command does nothing.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 switch cmd
     case 'none'
         A = silent();

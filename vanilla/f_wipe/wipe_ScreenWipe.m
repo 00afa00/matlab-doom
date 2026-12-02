@@ -3,6 +3,11 @@ function done = wipe_ScreenWipe(d, wipeno, x, y, width, height, ticks) %#ok<INUS
 %   and 1 the melt. C makes its copies of the screens column first to go faster, and keeps
 %   them so afterwards, but nothing reads them later: here they stay as they are.
 % initial stuff
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if ~d.wipe_go
     d.wipe_go = true;
     if wipeno == 0

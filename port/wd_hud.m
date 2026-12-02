@@ -2,6 +2,10 @@ function FB = wd_hud(view, L, p, keys, showWeapon)
 %WD_HUD  Add the weapon to the 3D view and build the full 320x200 screen.
 %   VIEW is the 168-row rendered image; the status bar fills the other 32 rows.
 %   SHOWWEAPON is false on the map screen.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 5, showWeapon = true; end
 FB = zeros(200, 320, 'uint8');
 FB(1:168, :) = view;

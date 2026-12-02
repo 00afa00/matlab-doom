@@ -5,6 +5,10 @@ function ref = vd_refrun(args, keysFile, framesFile, quitTic, opts)
 %   of opts, all optional: dump and every (REFDUMP, REFDUMPEVERY), wad (the DOOMWADDIR), work
 %   (the folder to start in, where its save games go). Without work it starts in an empty
 %   folder, so that no run sees the save games of another.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 ref = fullfile(fileparts(here), '..', '..', 'matlab-doom-ref');
 if ~isfolder(ref), ref = 'C:\Users\afaru\matlab-doom-ref'; end

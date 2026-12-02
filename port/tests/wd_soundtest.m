@@ -2,6 +2,10 @@ function wd_soundtest()
 %WD_SOUNDTEST  Tests for sound: the lumps, what the game asks for, and starting playback.
 %   A test cannot hear anything. It checks that the right sounds are asked for and
 %   that playback starts without holding up the game, not how it sounds.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, '..'));
 wad = fullfile(here, '..', '..', 'wad', 'freedoom1.wad');

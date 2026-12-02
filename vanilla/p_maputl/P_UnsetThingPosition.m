@@ -2,6 +2,11 @@ function P_UnsetThingPosition(d, thing)
 %P_UNSETTHINGPOSITION  Unlinks a thing from block map and sectors.
 %   On each position change, BLOCKMAP and other lookups maintaining lists of things
 %   inside these structures need to be updated.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 if bitand(d.mo_flags(thing), E.MF_NOSECTOR) == 0
     % inert things don't need to be in blockmap?

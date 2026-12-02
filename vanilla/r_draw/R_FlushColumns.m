@@ -4,6 +4,11 @@ function R_FlushColumns(d)
 %   by iscale. The queue holds each column's first frac. Bits 16 to 22 of frac are the same
 %   whether a 32-bit sum wraps or not, and a double holds these sums exactly. If two columns
 %   write one pixel, the later one is later in ind, and that value stays.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 n = d.col_n;
 if n == 0, return; end
 d.col_n = 0;

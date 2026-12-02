@@ -1,5 +1,10 @@
 function A_Chase(d, actor)
 %A_CHASE  The actor has a melee attack, so it tries to close as fast as possible.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 info = d.mo_type(actor) + 1;
 

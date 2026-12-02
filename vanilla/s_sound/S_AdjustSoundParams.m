@@ -1,6 +1,11 @@
 function [rc, vol, sep, pitch] = S_AdjustSoundParams(d, listener, source, vol, sep, pitch)
 %S_ADJUSTSOUNDPARAMS  Changes volume and separation for the distance. rc 0 means not audible.
 %   vol, sep and pitch are C's int pointers: they come back unchanged where C leaves them.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 S_CLIPPING_DIST = 78643200;     % 1200 * 0x10000
 S_CLOSE_DIST = 10485760;        % 160 * 0x10000
 S_ATTENUATOR = 1040;            % (S_CLIPPING_DIST - S_CLOSE_DIST) >> FRACBITS

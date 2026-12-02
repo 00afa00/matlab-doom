@@ -8,6 +8,10 @@ function p = wd_move(L, p, in, dt)
 %   As in Doom, a step is measured from the feet, and the body rests on the highest
 %   floor it overlaps. Some levels need this: E3M2 crosses a gap barely wider than
 %   the player from one ledge to the next. A fall starts slowly for the same reason.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 RADIUS = 16; EYE = 41; STEP = 24; HEIGHT = 56;
 GRAVITY = 1225; FIRST_FALL = 70;              % per tic: 1 more each tic, starting at 2
 

@@ -2,6 +2,10 @@ function FB = wd_automap(L, p, W, H, unitsPerPixel, allMap)
 %WD_AUTOMAP  The map screen, as an H-by-W palette image with the player in the middle.
 %   Lines appear once the player has seen them. With ALLMAP, from the computer map
 %   power-up, the lines not seen yet are shown in grey.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 WALL = 176; TELEPORT = 184; FLOOR_STEP = 64; CEIL_STEP = 231; UNSEEN = 99; PLAYER = 209;
 NEVER_SHOWN = 128;
 

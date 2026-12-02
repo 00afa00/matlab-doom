@@ -2,6 +2,10 @@ function result = vd_tracecompare(wadPath, demoName, traceFile, maxTics)
 %VD_TRACECOMPARE  Play a demo and compare every tic with the trace of the C source.
 %   Stops at the first difference and says which tic and which value. See
 %   tools/reftrace/build.sh for how the trace is made.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 4, maxTics = inf; end
 d = G_NewState(wadPath);
 ref = readTrace(traceFile);

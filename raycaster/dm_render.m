@@ -2,6 +2,10 @@ function F = dm_render(g, lvl, T, S, W, H, FOV)
 %DM_RENDER  Raycast one frame. Returns an H-by-W-by-3 double image in [0,1].
 %   Fully vectorised: walls (DDA over all columns at once), textured floor and
 %   ceiling, depth-sorted billboard sprites with a z-buffer, weapon, HUD bits.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 map = lvl.map;
 [nr, nc] = size(map);
 px = g.px; py = g.py;

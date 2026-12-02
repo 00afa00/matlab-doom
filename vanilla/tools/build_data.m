@@ -4,6 +4,9 @@ function build_data(srcDir, outFile)
 %   sounds.h, p_mobj.h, m_random.c and d_items.c. The tables are never typed by hand, so
 %   a mistake in copying them cannot happen. Only needed if the .mat file is lost.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 D = struct();
 E = struct();
 

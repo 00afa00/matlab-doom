@@ -10,6 +10,10 @@ function m = wd_newmover(sec, part, steps, speed, loop, crush, reopen)
 %   crush    keep moving into the player and hurt them
 %   reopen   go back to the start of the plan if someone is in the way
 %   onArrive [floor picture, sector special] to apply on finishing, or []
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin == 0
     m = struct('sec', {}, 'part', {}, 'plan', {}, 'steps', {}, 'speed', {}, ...
         'timer', {}, 'loop', {}, 'crush', {}, 'reopen', {}, 'onArrive', {});

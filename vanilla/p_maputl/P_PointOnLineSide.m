@@ -1,5 +1,10 @@
 function s = P_PointOnLineSide(d, x, y, ln)
 %P_POINTONLINESIDE  Which side of a line a point is on: 0 front, 1 back.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 v1 = d.ln_v1(ln);
 ldx = d.ln_dx(ln);
 ldy = d.ln_dy(ln);

@@ -4,6 +4,11 @@ function mid = mus2mid(mus)
 %   beats a minute, which is the 140 Hz of a MUS tick, so every MUS delay is written as it is.
 %   MUS channel 15 is the percussion, which is MIDI channel 9 (the tenth). The others get
 %   MIDI channels in order of first use, skipping 9.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 mus = uint8(mus(:));
 assert(numel(mus) >= 16 && isequal(char(mus(1:4)'), ['MUS' char(26)]), 'mus2mid:format', 'Not a MUS lump.');
 p = double(mus(7)) + 256 * double(mus(8)) + 1;     % scorestart, as an index

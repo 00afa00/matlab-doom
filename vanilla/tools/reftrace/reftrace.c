@@ -1,3 +1,5 @@
+/* Copyright (C) 2026 A.F.A. Part of matlab-doom.
+   Free software under the GNU General Public License version 2, with no warranty. See COPYING. */
 /* Writes one line for each game tic, so that a port can be compared tic by tic:
    gametic gamestate leveltime rndindex player x y z angle momx momy health armor
    ammo... thinkers mobjs mobjsum.

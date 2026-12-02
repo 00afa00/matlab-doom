@@ -1,6 +1,11 @@
 function R_DrawTranslatedColumn(d, dc_x, dc_yl, dc_yh, dc_texturemid, dc_iscale, dc_source, dc_colormap, dc_translation)
 %R_DRAWTRANSLATEDCOLUMN  A column with the green colorramp mapped to others, used for players.
 %   Note there is no &127 on the source index here, as in C. No doubling in low detail either.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 R_FlushColumns(d);
 count = dc_yh - dc_yl;
 if count < 0

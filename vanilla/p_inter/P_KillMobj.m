@@ -1,5 +1,10 @@
 function P_KillMobj(d, source, target)
 %P_KILLMOBJ  Make a mobj a corpse, count the kill, and drop its item.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 mask = bitor(bitor(E.MF_SHOOTABLE, E.MF_FLOAT), E.MF_SKULLFLY);
 d.mo_flags(target) = d.mo_flags(target) - bitand(d.mo_flags(target), mask);

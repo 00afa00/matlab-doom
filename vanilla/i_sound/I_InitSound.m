@@ -2,6 +2,11 @@ function I_InitSound(d)
 %I_INITSOUND  Opens the sound output and music. With no device, or a fake clock, all stays silent.
 %   Sound effects are mixed as Doom's mixer does, at 11025 Hz in 16 bit stereo, and written to
 %   one Java line, which plays them in its own thread. Reading a sample is left until first use.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 d.snd_on = false;
 d.mus_on = false;
 I_SetChannels(d);

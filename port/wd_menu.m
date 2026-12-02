@@ -9,6 +9,10 @@ function [M, act] = wd_menu(cmd, M, varargin)
 %   empty for an empty slot).
 %   act.do says what the game must do: '' nothing, 'close', 'new' (act.episode,
 %   act.skill), 'load' or 'save' (act.slot), 'quit'. act.sound is a sound to play.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 act = struct('do', '', 'sound', '', 'episode', 0, 'skill', 3, 'slot', 0);
 switch cmd
     case 'new'

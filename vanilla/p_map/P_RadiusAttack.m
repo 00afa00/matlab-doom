@@ -2,6 +2,11 @@ function P_RadiusAttack(d, spot, source, damage)
 %P_RADIUSATTACK  Source is the creature that caused the explosion at spot.
 % (damage + MAXRADIUS) << FRACBITS, with MAXRADIUS being 32*FRACUNIT, so the MAXRADIUS
 % part overflows to nothing in C. wrap32 keeps that: dist is only damage << FRACBITS.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 dist = wrap32((damage + 2097152) * 65536);
 yh = floor(wrap32(d.mo_y(spot) + dist - d.bmaporgy) / 8388608);
 yl = floor(wrap32(d.mo_y(spot) - dist - d.bmaporgy) / 8388608);

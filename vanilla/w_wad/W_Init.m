@@ -2,6 +2,11 @@ function W_Init(d, files)
 %W_INIT  Read WAD files and lumps, C's W_InitMultipleFiles. FILES is a path or a cell of paths.
 %   Lump numbers here start at 1. A file that is not a .wad is one lump, named after the file.
 %   A file that cannot be opened is skipped when there are several, as in C.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 single = ischar(files);
 if single, files = {files}; end
 bytes = cell(numel(files), 1);

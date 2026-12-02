@@ -6,6 +6,10 @@ function results = vd_gametests(names)
 %   Scenarios whose keys need finding a way through a level use tests/keys/*.txt, which
 %   vd_makekeys writes. A scenario with a field pre first runs that scenario, and both programs
 %   keep their save games in a folder of their own for the main run.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(fileparts(here));
 vd_path();

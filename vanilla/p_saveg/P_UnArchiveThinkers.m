@@ -1,6 +1,11 @@
 function P_UnArchiveThinkers(d)
 %P_UNARCHIVETHINKERS  Replace all thinkers by the saved mobjs. target is dropped, as in C. C's
 %   tracer stays a pointer into memory of the old game: here it finds the same thing again.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 % remove all the current thinkers
 t = d.th_next(1);

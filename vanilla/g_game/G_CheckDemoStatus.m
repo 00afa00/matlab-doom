@@ -2,6 +2,11 @@ function done = G_CheckDemoStatus(d)
 %G_CHECKDEMOSTATUS  Called after a death or level completion to allow demos to be cleaned up.
 %   Returns true if a new demo loop action will take place. d.demofinished tells callers the
 %   demo has ended; where C's I_Error ends the program, d.quitting is set.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 d.demofinished = true;
 done = false;
 if ~d.ui_ready, return; end                 % the logic-only demo test stops here

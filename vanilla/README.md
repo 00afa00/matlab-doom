@@ -3,7 +3,7 @@
 This folder is a line-by-line, pure MATLAB translation of the Doom C source that id Software released
 in 1997 (`linuxdoom-1.10`). No toolboxes and no MEX files are needed. Sound and music play through
 MATLAB's built-in Java. `port/`, in the parent folder, is a separate, older engine that imitates the
-game. It shares no code with this one.
+game.
 
 ## Running
 
@@ -70,4 +70,6 @@ name. The translation rules are in `CONVENTIONS.md`. All of C's global variables
 
 ## License
 
-GNU GPL version 2, see `COPYING` in the parent folder. Source code: id Software, 1993-1997.
+GNU GPL version 2, see `COPYING` in the parent folder. Based on Doom's C source, Copyright (C) 1993-1996
+by id Software, Inc. Translated to MATLAB and adapted on 2026-11-05. `data/doomdata.mat` is generated from
+that source and has the same license.

@@ -3,6 +3,11 @@ function r = P_ChangeSector(d, sector, crunch)
 %   If anything doesn't fit anymore, true will be returned. If crunch is true, they will
 %   take damage as they are being crushed. If crunch is false, you should set the sector
 %   height back the way it was and call P_ChangeSector again to undo the changes.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 d.nofit = false;
 d.crushchange = crunch;
 

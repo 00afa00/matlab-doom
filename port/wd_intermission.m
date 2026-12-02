@@ -4,6 +4,10 @@ function [FB, finished] = wd_intermission(tally, pics)
 %   totalSecrets, time and par (seconds, NaN for no par), stage and t.
 %   Stage 1 counts up the results, with t the tics since it began. Stage 2 names the
 %   next level. FINISHED is true when the counting has reached the real values.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 FB = zeros(200, 320, 'uint8');
 FB = wd_blit(FB, pics, background(tally.map), 0, 0);
 

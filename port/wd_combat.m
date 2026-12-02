@@ -6,6 +6,9 @@ function [L, W, p] = wd_combat(L, W, p, cmd, arg)
 %   [L, W, p] = wd_combat(L, W, p, 'tick', arg) runs arg.tics game tics at 35 Hz.
 %   arg has fields tics, fire, slot (0 or 1..7), moving.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 I = L.info;
 T = L.things;
 M = L.missiles;

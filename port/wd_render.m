@@ -6,6 +6,9 @@ function [FB, stats] = wd_render(L, cam, W, H)
 %   fast enough in MATLAB. A depth buffer handles sprites and masked textures.
 %   CAM has fields x, y, z, ang. STATS.seenSegs lists the wall pieces drawn.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 t0 = tic;
 px = cam.x; py = cam.y; pz = cam.z; ang = cam.ang;
 f = W / 2; cx = W / 2; cy = H / 2; nearZ = 1;

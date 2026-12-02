@@ -1,5 +1,10 @@
 function r = P_TryMove(d, thing, x, y)
 %P_TRYMOVE  Attempts to move to a new position, crossing special lines unless MF_TELEPORT is set.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 d.floatok = false;
 if ~P_CheckPosition(d, thing, x, y)

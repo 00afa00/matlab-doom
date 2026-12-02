@@ -1,4 +1,6 @@
 #!/bin/sh
+# Copyright (C) 2026 A.F.A. Part of matlab-doom.
+# Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 # A build of the reference program that logs every I_StartSound with the M_Random position.
 # Only sound's use of M_Random is left in, so that the log can be compared with game logic
 # run without the status bar and wipes. Those are the other users, and they do not affect
