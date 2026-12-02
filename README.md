@@ -18,6 +18,8 @@ original game, use your own `DOOM.WAD`.
 
 Progress notes and open issues are in `PROGRESS.md`.
 
+This project was developed with the help of Claude (Anthropic), using Claude Code.
+
 ## vanilla/: the source port
 
 ```matlab
