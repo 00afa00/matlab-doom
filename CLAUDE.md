@@ -9,7 +9,7 @@ Saf MATLAB'da Doom. İki motor: `vanilla/` (linuxdoom-1.10'un satır satır çev
 
 ## Doğrulama
 - `vanilla/` değişikliği C ile tic/kare bazında aynı kalmalı: `vd_demotest`, `vd_rendertest`, `vd_hudtest`, `vd_gametests`, `vd_soundtrace` (sonuç tablosu `PROGRESS.md`'de).
-- Testler referans programı `C:\Users\afaru\matlab-doom-ref` klasöründe arar (depoda değil).
+- Testler referans programı `matlab-doom` klasörünün yanındaki `matlab-doom-ref` klasöründe arar (depoda değil).
 - `port/` testleri: `port/tests/wd_*.m`.
 - MATLAB'ı komut satırından çalıştır: `matlab -batch "cd vanilla; vd_demotest"`.
 

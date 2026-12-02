@@ -15,7 +15,7 @@ Depoda iki motor var. Aşağıda önce `vanilla/` (asıl yön), sonra eski motor
 dosyası. Ayrıntılar `vanilla/README.md`, çeviri kuralları `vanilla/CONVENTIONS.md` içinde.
 5 Kasım'da yazıldı, 8 Kasım'da `5eac475` ile commit edildi. O oturumun kaydı bu makinede yok.
 
-Testler referans programı `C:\Users\afaru\matlab-doom-ref` klasöründe arar. Bu klasör depoda yoktur.
+Testler referans programı `matlab-doom` klasörünün yanındaki `matlab-doom-ref` klasöründe arar. Bu klasör depoda yoktur.
 2026-11-08'de testlerin hepsi geçti:
 
 | Test | Sonuç |
@@ -24,7 +24,7 @@ Testler referans programı `C:\Users\afaru\matlab-doom-ref` klasöründe arar. B
 | `vd_rendertest` | demo1'de 10 kare, 0 piksel fark. Kare başına 2,9 ms, en yavaşı 315 ms |
 | `vd_hudtest` | Durum çubuğu, `hudkeys` (379 kare) ve `deathkeys` (1579 kare) aynı |
 | `vd_gametests` | 23 senaryo aynı: menü, kayıt ve yükleme, bölüm sonu, finale, Freedoom E2M8/E3M8/E4M1/E2M9 |
-| `vd_soundtrace` | Üç demoda 732, 441 ve 276 ses aynı. Argümanla çalışır: `vd_soundtrace('C:\Users\afaru\matlab-doom-ref\trace\sound')` |
+| `vd_soundtrace` | Üç demoda 732, 441 ve 276 ses aynı. Argümanla çalışır: `vd_soundtrace('C:\yol\matlab-doom-ref\trace\sound')` |
 | `vd_soundtest`, `vd_musictest`, `vd_windowtest` | Geçti. Ekrana çizim medyan 4,8 ms |
 
 Bazı senaryolarda birkaç pikselde fark var. Bunlar, C'nin ayırmadığı bellekten okuduğu piksellerdir ve
@@ -161,3 +161,5 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 - **2026-12-02:** Depo GitHub'da herkese açık. Bütün `.m` dosyalarına ve referans araçlarına GPL v2 başlığı
   eklendi (yalnızca yorum), `port/` ve `raycaster/` da GPL v2 oldu, README'ye marka notu kondu. README'deki
   "port/ C kaynağından türemedi" cümlesi doğrulanmadığı için kaldırıldı.
+- **2026-12-02:** Belgelerdeki ve `vd_refrun`'daki kişisel yollar kaldırıldı. `.bat` dosyaları MATLAB'ı önce
+  PATH'te, sonra `Program Files` içinde arıyor.

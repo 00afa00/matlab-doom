@@ -120,8 +120,8 @@ them corrupts memory in C. Do not emulate that: the arrays here are larger, and 
   rest of the code allows, since `d.playeringame` and `d.netdemo` remain.
 
 ## Reference program
-`C:\Users\afaru\matlab-doom-ref\build2\reftrace.exe` is the C source with no window. Run it from that folder with
-environment variables `DOOMWADDIR=C:/Users/afaru/matlab-doom-ref/wad` and `HOME=C:/Users/afaru/matlab-doom-ref`:
+`..\matlab-doom-ref\build2\reftrace.exe` is the C source with no window. Run it from that folder with
+environment variables `DOOMWADDIR=C:/path/matlab-doom-ref/wad` and `HOME=C:/path/matlab-doom-ref`:
 - `REFTRACE=file` writes a line of game state per tic. `REFFRAMES=file` writes a line per finished frame:
   `frame gametic gamestate rndindex paletteSum pixelSum`.
 - `REFDUMP=folder` with `REFDUMPEVERY=N` writes every Nth frame as `fNNNNNN.raw`, 64000 bytes, row after row.

@@ -8,7 +8,7 @@ game.
 ## Running
 
 ```matlab
-cd C:\Users\afaru\matlab-doom\vanilla
+cd matlab-doom\vanilla
 doom                                   % starts at the title screen
 doom('C:\path\DOOM.WAD')               % with your own WAD file
 doom('-warp', '1', '3', '-skill', '4') % Doom's own parameters
@@ -38,12 +38,12 @@ This tool is only for development and is not needed to play.
 | `tests/vd_rendertest` | The pixels of the 3D view in demo frames |
 | `tests/vd_hudtest` | Status bar, messages, automap, cheats |
 | `tests/vd_gametests` | The whole game: menu, saves, level end, game end, frame by frame |
-| `tests/vd_soundtrace` | The order of the sounds played. Takes the folder of sound logs: `vd_soundtrace('C:\Users\afaru\matlab-doom-ref\trace\sound')` |
+| `tests/vd_soundtrace` | The order of the sounds played. Takes the folder of sound logs: `vd_soundtrace('C:\path\matlab-doom-ref\trace\sound')` |
 | `tests/vd_soundtest` | Sound channels and the mixer's arithmetic |
 | `tests/vd_musictest` | Converting MUS music to MIDI |
 | `tests/vd_windowtest` | The window and the key mapping |
 
-The tests look for the reference program in `C:\Users\afaru\matlab-doom-ref`. That folder is not in the
+The tests look for the reference program in a `matlab-doom-ref` folder next to `matlab-doom`. That folder is not in the
 repository, because it holds downloaded sources and WAD files.
 
 ## Known differences and what is not checked

@@ -11,7 +11,6 @@ function ref = vd_refrun(args, keysFile, framesFile, quitTic, opts)
 
 here = fileparts(mfilename('fullpath'));
 ref = fullfile(fileparts(here), '..', '..', 'matlab-doom-ref');
-if ~isfolder(ref), ref = 'C:\Users\afaru\matlab-doom-ref'; end
 if nargin == 0, return; end
 if nargin < 5, opts = struct(); end
 
