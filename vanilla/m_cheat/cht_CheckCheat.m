@@ -2,6 +2,11 @@ function [cht, rc] = cht_CheckCheat(d, cht, key)
 %CHT_CHECKCHEAT  Feed one key to a cheat sequence. rc is 1 if the sequence just completed.
 %   Called in the st_stuff module, which handles the input. Use it as
 %   [d.cheat_god, rc] = cht_CheckCheat(d, d.cheat_god, key), since C changes *cht.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 rc = 0;
 if isempty(d.cheat_xlate_table)
     t = zeros(1, 256);

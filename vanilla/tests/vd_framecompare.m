@@ -11,6 +11,10 @@ function result = vd_framecompare(args, keysFile, framesFile, quitTic, opts)
 %   the clip arrays in low detail. They are counted, and only those exact pixels may differ.
 %   Fields of opts, all optional: maxFrames, wad (the WAD file), saves (a folder that stays,
 %   instead of an empty one, as vd_refrun's reference runs start in one), work (vd_refrun's).
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
 addpath(root);

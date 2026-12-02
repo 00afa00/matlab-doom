@@ -7,6 +7,10 @@ function L = wd_anim(cmd, L, arg)
 %   Pictures do not change in the level tables. L.texFrame and L.flatFrame say which
 %   picture is showing in place of each one, and the renderer looks through them.
 %   Lights use their own random numbers, so they cannot change how the game plays.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 switch cmd
     case 'init'
         L = setUp(L);

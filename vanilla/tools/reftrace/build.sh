@@ -1,4 +1,6 @@
 #!/bin/sh
+# Copyright (C) 2026 A.F.A. Part of matlab-doom.
+# Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 # Builds id Software's Doom source with no window or sound, and with a line of state
 # written for every game tic. This is a development tool for checking the MATLAB port.
 # The game itself stays pure MATLAB, and nothing here is needed to play it.

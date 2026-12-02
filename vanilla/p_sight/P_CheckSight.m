@@ -2,6 +2,10 @@ function r = P_CheckSight(d, t1, t2)
 %P_CHECKSIGHT  True if a straight line between t1 and t2 is unobstructed. Uses REJECT.
 % First check for trivial rejection.
 
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 % Determine subsector entries in REJECT table. Sector numbers are 0-based here.
 s1 = d.ss_sector(d.mo_subsector(t1)) - 1;
 s2 = d.ss_sector(d.mo_subsector(t2)) - 1;

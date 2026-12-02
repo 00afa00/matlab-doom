@@ -1,6 +1,10 @@
 function FB = wd_blit(FB, pics, name, x0, y0)
 %WD_BLIT  Draw a named picture on a screen image, using the picture's own offsets.
 %   A picture the WAD does not have is skipped.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if ~isKey(pics, name), return; end
 c = pics(name);
 x = x0 - c.lo;

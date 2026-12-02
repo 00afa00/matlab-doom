@@ -8,6 +8,9 @@ function doom(varargin)
 %   A click in the window takes hold of the mouse. Esc or Alt+Tab gives it back.
 %   Closing the window ends the game.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(here);
 vd_path();

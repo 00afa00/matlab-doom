@@ -1,5 +1,10 @@
 function G_DoPlayDemo(d, name)
 %G_DOPLAYDEMO  Start playing a demo from a lump. The name is d.defdemoname unless given.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin >= 2, d.defdemoname = name; end
 d.gameaction = d.E.ga_nothing;
 b = W_CacheLumpNum(d, W_GetNumForName(d, d.defdemoname));

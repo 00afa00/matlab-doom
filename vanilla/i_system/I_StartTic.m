@@ -2,6 +2,11 @@ function I_StartTic(d)
 %I_STARTTIC  Hands the window's waiting events, and the mouse's movement, to D_PostEvent.
 %   In a test, d.i_keyscript has rows [gametic down keycode] and d.i_quittic is a gametic, doing
 %   what REFKEYS and REFQUIT do in the reference program.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if d.fakeclock
     E = d.E;
     while ~isempty(d.i_keyscript) && d.i_keyscript(1, 1) <= d.gametic

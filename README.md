@@ -1,5 +1,8 @@
 # MATLAB DOOM
 
+> Unofficial fan project. It is not affiliated with, endorsed by or sponsored by id Software, ZeniMax
+> Media, Bethesda or MathWorks. See [License and trademarks](#license-and-trademarks).
+
 Doom in pure MATLAB. No toolboxes and no MEX files are needed. Sound and music play through
 MATLAB's built-in Java.
 
@@ -8,7 +11,7 @@ The repository holds two separate engines:
 | Folder | What it is | Start it with |
 |---|---|---|
 | `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `oyna_orijinal.bat` |
-| `port/` | The first engine, written from scratch to play Doom-format WAD files. It is not derived from the C source | `oyna.bat` |
+| `port/` | The first engine, which plays Doom-format WAD files. It has its own structure and uses Doom's rules and values | `oyna.bat` |
 
 The default game data is Freedoom 0.13.0. Its license is in `wad/FREEDOOM-COPYING.txt`. To play the
 original game, use your own `DOOM.WAD`.
@@ -212,7 +215,17 @@ matlab-doom/
   raycaster/    our first experiment, a small standalone game (doom.m)
 ```
 
-## License
+## License and trademarks
 
-`vanilla/` is a translation of the Doom source code, id Software 1993-1997, and is licensed under the
-GNU General Public License version 2. See `COPYING`. Freedoom's license is in `wad/FREEDOOM-COPYING.txt`.
+All code in this repository (`vanilla/`, `port/`, `raycaster/` and the launch scripts) is licensed under
+the GNU General Public License version 2. See `COPYING`. It comes with no warranty.
+
+- `vanilla/` is based on the Doom source code (`linuxdoom-1.10`), Copyright (C) 1993-1996 by id Software,
+  Inc. It was translated to MATLAB and adapted on 2026-11-05. The table file `vanilla/data/doomdata.mat`
+  is generated from that source by `vanilla/tools/build_data.m` and has the same license.
+- `wad/freedoom1.wad` is Freedoom 0.13.0, Copyright (C) 2001-2024 Contributors to the Freedoom project.
+  It is not covered by the GPL. Its own license is in `wad/FREEDOOM-COPYING.txt`.
+- The original game's data (`DOOM.WAD`, `doom1.wad`) is not included.
+
+DOOM is a trademark of its owner, id Software / ZeniMax Media. MATLAB is a registered trademark of The
+MathWorks, Inc. The names are used here only to describe what the project is and what it runs on.

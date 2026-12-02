@@ -3,6 +3,10 @@ function vd_rendercover(maps, tics)
 %   With cheats: god mode, no clipping through walls, invisibility (fuzz on the weapon),
 %   invulnerability (the inverse colormap) and light goggles (fixed
 %   colormap 1), walking and turning and firing through whole maps of the shareware game.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 1, maps = [1 2 3 4 5 6 7 8 9]; end
 if nargin < 2, tics = 1200; end
 here = fileparts(mfilename('fullpath'));

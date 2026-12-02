@@ -2,6 +2,10 @@ function S = wd_loadpics(wadPath)
 %WD_LOADPICS  The pictures of the menus and level-end screens, and the maps in a WAD.
 %   S.pics maps a lump name to a picture. S.maps lists the map names, in WAD order.
 %   These are the same for every level, so this runs once, not for each map.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 fid = fopen(wadPath, 'rb');
 assert(fid > 0, 'wd_loadpics:open', 'Cannot open WAD: %s', wadPath);
 b = fread(fid, inf, '*uint8');

@@ -1,6 +1,11 @@
 function P_SetThingPosition(d, thing)
 %P_SETTHINGPOSITION  Links a thing into both a block and a subsector based on its x y.
 %   Sets the thing's subsector properly.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 % link into subsector
 ss = R_PointInSubsector(d, d.mo_x(thing), d.mo_y(thing));

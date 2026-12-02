@@ -5,6 +5,10 @@ function vd_soundtrace(logDir, demos)
 %   and the random position after it. Only sound's calls to M_Random are left in that program,
 %   so this needs no status bar or wipe. The shim folder replaces I_StartSound with one that
 %   records its arguments, in the same way.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);
 vd_path();

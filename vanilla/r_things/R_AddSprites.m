@@ -2,6 +2,11 @@ function R_AddSprites(d, sec)
 %R_ADDSPRITES  During BSP traversal, this adds sprites by sector.
 % BSP is traversed by subsector. A sector might have been split into several subsectors
 % during BSP building. Thus we check whether its already added.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 validcount = d.validcount;
 if d.sec_validcount(sec) == validcount
     return;

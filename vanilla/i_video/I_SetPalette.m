@@ -1,5 +1,10 @@
 function I_SetPalette(d, bytes)
 %I_SETPALETTE  The 768 palette bytes: keeps their hash for tests, and colours the window.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 bytes = double(bytes(:));
 sum = 0;
 for k = 1:768

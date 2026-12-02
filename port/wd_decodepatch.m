@@ -1,5 +1,9 @@
 function [img, mask, lo, to] = wd_decodepatch(d)
 %WD_DECODEPATCH  Decode a picture lump, stored in the WAD as columns of posts.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 w  = double(typecast(d(1:2), 'int16'));
 h  = double(typecast(d(3:4), 'int16'));
 lo = double(typecast(d(5:6), 'int16'));

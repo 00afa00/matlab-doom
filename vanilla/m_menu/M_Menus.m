@@ -1,5 +1,10 @@
 function m = M_Menus(d) %#ok<INUSD>
 %M_MENUS  C's menu_t tables. Status: 0 no cursor here, 1 ok, 2 arrows ok, -1 not an item.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 m.MainDef = menu({1, 'M_NGAME', @M_NewGame, 'n'; 1, 'M_OPTION', @M_Options, 'o'; 1, 'M_LOADG', @M_LoadGame, 'l'; ...
     1, 'M_SAVEG', @M_SaveGame, 's'; 1, 'M_RDTHIS', @M_ReadThis, 'r'; 1, 'M_QUITG', @M_QuitDOOM, 'q'}, ...
     '', @M_DrawMainMenu, 97, 64, 0);

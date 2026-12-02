@@ -1,5 +1,9 @@
 function next = wd_nextmap(map, secret)
 %WD_NEXTMAP  The map after MAP. SECRET is true for a secret exit. '' ends the game.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if map(1) == 'E'
     e = map(2) - '0';
     m = map(4) - '0';

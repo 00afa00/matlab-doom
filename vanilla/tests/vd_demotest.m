@@ -3,6 +3,10 @@ function results = vd_demotest(demos, wadPath, traceDir)
 %   vd_demotest                      all three demos of the shareware WAD
 %   vd_demotest({'demo1'}, wad, dir) chosen demos, a WAD and a folder of traces
 %   See tools/reftrace/build.sh for how the traces are made.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
 addpath(root);

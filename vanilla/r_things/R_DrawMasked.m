@@ -2,6 +2,11 @@ function R_DrawMasked(d)
 %R_DRAWMASKED  Draws the sprites back to front, the masked mid textures, and the player's weapon.
 % R_SortVisSprites: C pulls out the smallest scale repeatedly, the first one in the list on a
 % tie, which is what a stable sort gives.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 count = d.vissprite_p;
 if count > 0
     [~, order] = sort(d.vs_scale(1:count));

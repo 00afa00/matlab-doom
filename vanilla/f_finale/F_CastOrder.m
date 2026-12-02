@@ -1,5 +1,10 @@
 function c = F_CastOrder(d)
 %F_CASTORDER  Casting by id Software, in order of appearance.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 c = {'ZOMBIEMAN', E.MT_POSSESSED; 'SHOTGUN GUY', E.MT_SHOTGUY; 'HEAVY WEAPON DUDE', E.MT_CHAINGUY; ...
     'IMP', E.MT_TROOP; 'DEMON', E.MT_SERGEANT; 'LOST SOUL', E.MT_SKULL; 'CACODEMON', E.MT_HEAD; ...

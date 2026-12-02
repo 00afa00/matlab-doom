@@ -4,6 +4,11 @@ function P_DamageMobj(d, target, inflictor, source, damage)
 %   source is the thing to target after taking damage, creature or 0.
 %   Source and inflictor are the same for melee attacks. Source can be 0 for slime,
 %   barrel explosions and other environmental stuff.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 if ~bitand(d.mo_flags(target), E.MF_SHOOTABLE)
     return;    % shouldn't happen...

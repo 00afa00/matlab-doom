@@ -1,5 +1,10 @@
 function A_BrainScream(d, mo)
 %A_BRAINSCREAM  The boss brain dies in a row of explosions.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 x = wrap32(d.mo_x(mo) - 12845056);          % 196*FRACUNIT
 while x < wrap32(d.mo_x(mo) + 20971520)     % 320*FRACUNIT

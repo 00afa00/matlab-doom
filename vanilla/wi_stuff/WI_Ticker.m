@@ -1,6 +1,11 @@
 function WI_Ticker(d)
 %WI_TICKER  Updates stuff each tick.
 % counter for general background animation
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 d.wi.bcnt = d.wi.bcnt + 1;
 
 if d.wi.bcnt == 1

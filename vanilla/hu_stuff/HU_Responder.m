@@ -1,5 +1,10 @@
 function eatkey = HU_Responder(d, ev)
 %HU_RESPONDER  Keys for the message line and chat. Returns a logical, true if it ate the key.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 ev_keydown = 0;
 KEY_RSHIFT = 182;       % 0x80 + 0x36
 KEY_RALT = 184;         % 0x80 + 0x38, and KEY_LALT is the same

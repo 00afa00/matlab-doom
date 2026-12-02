@@ -2,6 +2,10 @@ function wd_combattest(outDir)
 %WD_COMBATTEST  Behaviour tests for weapons, pickups, monsters and damage.
 %   Each test places the player and one monster in a clear spot of a real map,
 %   runs the real game tics and checks what happened. PNG frames go to OUTDIR.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 1, outDir = pwd; end
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, '..'));

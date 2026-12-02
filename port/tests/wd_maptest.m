@@ -2,6 +2,10 @@ function wd_maptest()
 %WD_MAPTEST  Tests for level flow: exits, floors, ceilings, teleports, hurting floors.
 %   Most tests search all 36 maps for a real line of the wanted kind, run it through
 %   the game's own code and compare the result with a height worked out here.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, '..'));
 wad = fullfile(here, '..', '..', 'wad', 'freedoom1.wad');

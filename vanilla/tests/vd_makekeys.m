@@ -3,6 +3,10 @@ function vd_makekeys(which)
 %   Plays with no clipping and no dying, turning towards a target and walking to it, keeping
 %   the keys it pressed, on the same fake clock as the reference. Only needed if the files
 %   are lost, or to make only some: vd_makekeys({'secret'}).
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(fileparts(here));
 vd_path();

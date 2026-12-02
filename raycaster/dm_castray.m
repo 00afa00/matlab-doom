@@ -1,5 +1,9 @@
 function [dist, tile, side] = dm_castray(map, px, py, rdx, rdy)
 %DM_CASTRAY  Scalar DDA ray cast. Returns distance to the first wall.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 [nr, nc] = size(map);
 mapX = floor(px); mapY = floor(py);
 if rdx == 0, deltaX = 1e30; else, deltaX = abs(1/rdx); end

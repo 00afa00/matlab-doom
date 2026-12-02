@@ -15,6 +15,9 @@ function doom(testFrames)
 %   Goal: reach the green exit pad (shown in green on the minimap, inside the
 %   marble room). Kill the imps on the way, pick up ammo clips and medikits.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 W = 320; H = 200; FOV = deg2rad(66);
 testMode = nargin > 0;
 

@@ -3,6 +3,9 @@ function I = wd_info()
 %   hurt, boss deaths and what every map line does.
 %   Frame fields are strings of sprite frame letters. Times are in tics (1/35 s).
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 %% Monsters
 %   type spr   hp  spd  r   h  pain fly idle  walk     wt melee hit missile hit  pain death       attack    proj melee    bullets
 rows = {

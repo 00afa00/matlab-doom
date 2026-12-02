@@ -1,5 +1,9 @@
 function vd_musictest()
 %VD_MUSICTEST  Every music lump of both WADs is accepted by Java, with a sensible length.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);
 vd_path();

@@ -3,6 +3,10 @@ function S = wd_soundlumps(wadPath)
 %   S.effects maps a lump name such as 'DSPISTOL' to a struct with rate and samples
 %   (unsigned 8 bit). S.music maps a lump name such as 'D_E1M1' to its raw bytes.
 %   Music is only kept if it is standard MIDI. Doom's own MUS format is not read.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 fid = fopen(wadPath, 'rb');
 assert(fid > 0, 'wd_soundlumps:open', 'Cannot open WAD: %s', wadPath);
 b = fread(fid, inf, '*uint8');

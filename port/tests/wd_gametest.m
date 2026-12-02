@@ -1,5 +1,9 @@
 function wd_gametest()
 %WD_GAMETEST  Animation, lights, infighting, skills, menus, level-end screen, map, saves.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, '..'));
 wad = fullfile(here, '..', '..', 'wad', 'freedoom1.wad');

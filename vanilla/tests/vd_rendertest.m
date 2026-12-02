@@ -5,6 +5,10 @@ function result = vd_rendertest(demo, dumpDir, framesFile, maxBad, wadPath, bloc
 %   Every tic is rendered, because the fuzz effect's position carries over from frame to frame.
 %   Frames during a wipe show the melt, so they are left out: they share their gametic.
 %   Only the view rectangle is compared: the status bar and border are not the renderer's.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
 addpath(root);

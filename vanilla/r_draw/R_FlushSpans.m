@@ -3,6 +3,11 @@ function R_FlushSpans(d)
 %   Each C loop writes  colormap[source[((yfrac >> 10) & 4032) + ((xfrac >> 16) & 63)]]  from
 %   left to right, with xfrac and yfrac going up by their steps. Bits 16 to 21 of those are the
 %   same whether a 32-bit sum wraps or not, and a double holds these sums exactly.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 n = d.span_n;
 if n == 0, return; end
 d.span_n = 0;

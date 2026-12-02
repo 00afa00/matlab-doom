@@ -2,6 +2,10 @@ function dm_selftest(outDir)
 %DM_SELFTEST  Headless smoke test: renders two frames to PNG and times the renderer.
 %   dm_selftest            writes doom_frame_start.png / doom_frame_imp.png here
 %   dm_selftest(outDir)    writes them into outDir
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 1, outDir = pwd; end
 W = 320; H = 200; FOV = deg2rad(66);
 T = dm_textures(); S = dm_sprites(); lvl = dm_map();

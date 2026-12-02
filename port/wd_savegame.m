@@ -6,6 +6,10 @@ function varargout = wd_savegame(cmd, dirName, varargin)
 %
 %   L0 is the level as it starts, for restarting after a death. A save only loads with
 %   the WAD it was made with, because it refers to that WAD's pictures by number.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 switch cmd
     case 'list'
         varargout{1} = listSlots(dirName);

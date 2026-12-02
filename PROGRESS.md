@@ -158,3 +158,6 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   (`5eac475`). `.claude-flow/` ve `.swarm/` `.gitignore`'a eklendi. vanilla testlerinin hepsi geçti, sonuçlar
   yukarıda. Bu notun port/ bölümü 3 Kasım'dan beri güncellenmedi: `b068e98` (menüler, zorluk seviyeleri,
   automap, kayıtlar, infighting, harita animasyonu) ve `a2460b6` (bot düzeltmesi) burada anlatılmıyor.
+- **2026-12-02:** Depo GitHub'da herkese açık. Bütün `.m` dosyalarına ve referans araçlarına GPL v2 başlığı
+  eklendi (yalnızca yorum), `port/` ve `raycaster/` da GPL v2 oldu, README'ye marka notu kondu. README'deki
+  "port/ C kaynağından türemedi" cümlesi doğrulanmadığı için kaldırıldı.

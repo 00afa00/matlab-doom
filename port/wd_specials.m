@@ -12,6 +12,9 @@ function [L, W, p] = wd_specials(action, L, W, p, arg)
 %   Which line does what is listed in wd_info. The world state W comes from
 %   wd_newworld, which also describes a "mover", the thing that moves a sector.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 switch action
     case 'use'
         [L, W] = pressUse(L, W, p);

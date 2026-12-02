@@ -5,6 +5,10 @@ classdef DoomState < handle
     %   between MATLAB files: measured at 0.045 us for a read and two writes, against
     %   2.3 us with global arrays.
 
+    % Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+    % Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+    % Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
     properties
         %% ---- Tables, from data/doomdata.mat (see tools/build_data.m) ----
         E                   % enums: d.E.S_PLAY, d.E.MT_PUFF, d.E.sfx_pistol, d.E.MF_SOLID

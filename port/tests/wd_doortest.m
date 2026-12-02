@@ -1,6 +1,10 @@
 function wd_doortest(outDir)
 %WD_DOORTEST  Behaviour tests for doors, lifts, keys, switches and walk lines.
 %   Writes before/after PNG frames to OUTDIR and prints a map feature report.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 1, outDir = pwd; end
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, '..'));

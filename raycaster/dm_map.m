@@ -3,6 +3,10 @@ function lvl = dm_map()
 %   Legend:  # brick   % stone   = tech panel   ~ hell marble
 %            . floor   P player start   X exit pad
 %            E enemy   A ammo clip      M medikit
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 rows = {
 '########################'
 '#..........#...........#'

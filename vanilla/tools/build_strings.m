@@ -2,6 +2,10 @@ function build_strings(srcDir, outFile)
 %BUILD_STRINGS  Turn d_englsh.h and dstrings.c into the file dstrings/dstrings.m.
 %   build_strings('...\linuxdoom-1.10', 'dstrings\dstrings.m'). The strings are never typed by
 %   hand, so a mistake in copying them cannot happen. Only needed if the file is lost.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 text = fileread(fullfile(srcDir, 'd_englsh.h'));
 text = strrep(text, char(13), '');
 S = struct();
@@ -40,6 +44,10 @@ assert(fid > 0, 'build_strings:open', 'Cannot write %s', outFile);
 fprintf(fid, 'function S = dstrings()\n');
 fprintf(fid, '%%DSTRINGS  The printed strings of d_englsh.h and dstrings.c: S.STSTR_DQDON, S.endmsg{k}.\n');
 fprintf(fid, '%%   Written by tools/build_strings.m from the C source. Do not edit.\n');
+fprintf(fid, '\n%% %s\n%% %s\n%% %s\n\n', ...
+    'Based on Doom''s C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.', ...
+    'Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.', ...
+    'Free software under the GNU General Public License version 2, with no warranty. See COPYING.');
 fprintf(fid, 'persistent T\n');
 fprintf(fid, 'if ~isempty(T), S = T; return; end\n');
 for j = 1:numel(names)

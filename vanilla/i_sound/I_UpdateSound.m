@@ -2,6 +2,11 @@ function I_UpdateSound(d)
 %I_UPDATESOUND  Mixes the channels, as C does, and writes as much as the line should be holding.
 %   The frame rate varies, so unlike C this does not mix a fixed 512 samples: it tops the line up
 %   to a level that outlasts a slow frame, 125 ms. Often called, and does nothing if it is full.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if ~d.snd_on, return; end
 line = d.snd_line;
 try

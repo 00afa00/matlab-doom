@@ -1,6 +1,11 @@
 function M_LoadDefaults(d)
 %M_LOADDEFAULTS  Set the defaults, then read the config file over them. Chat macros are number
 %   k in the table, C's chat_macros[k].
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 t = M_Defaults(d);
 d.chat_macros = cell(1, 10);
 for i = 1:size(t, 1)

@@ -1,5 +1,9 @@
 function vd_soundtest()
 %VD_SOUNDTEST  The channels and S_AdjustSoundParams with made-up sounds, and the mixer's arithmetic.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);
 vd_path();

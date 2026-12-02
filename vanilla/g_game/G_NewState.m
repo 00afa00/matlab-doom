@@ -3,6 +3,11 @@ function d = G_NewState(wadPath)
 %   G_NewState(wad) gives the tables, the WAD and the game logic's data, nothing of the
 %   renderer or UI, as vd_tracecompare needs. G_NewState() gives only the tables: D_DoomMain
 %   finds the WAD and starts the rest.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(fileparts(mfilename('fullpath')));
 T = load(fullfile(here, 'data', 'doomdata.mat'));
 d = DoomState();

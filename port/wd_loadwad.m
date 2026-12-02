@@ -5,6 +5,9 @@ function L = wd_loadwad(wadPath, mapName, extraSprites, skill)
 %   actually references are decoded. EXTRASPRITES lists more sprite families to load.
 %   SKILL is 1 to 5, default 3, and decides which things are placed on the map.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if nargin < 3, extraSprites = {}; end
 if nargin < 4, skill = 3; end
 I = wd_info();

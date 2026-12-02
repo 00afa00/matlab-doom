@@ -1,5 +1,10 @@
 function V_CopyRect(d, srcx, srcy, srcscrn, width, height, destx, desty, destscrn)
 %V_COPYRECT  Copy a rectangle from one screen to another.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 if srcx < 0 || srcx + width > 320 || srcy < 0 || srcy + height > 200 ...
         || destx < 0 || destx + width > 320 || desty < 0 || desty + height > 200 ...
         || srcscrn < 0 || srcscrn > 4 || destscrn < 0 || destscrn > 4

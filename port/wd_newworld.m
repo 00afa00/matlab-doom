@@ -1,5 +1,9 @@
 function W = wd_newworld()
 %WD_NEWWORLD  The state of a level that is not stored in the map tables.
+
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 W.movers = wd_newmover();       % moving sectors, see wd_newmover
 W.keys = false(1, 3);           % blue, yellow, red
 W.msg = '';                     % message on screen, and its seconds left

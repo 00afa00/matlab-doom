@@ -5,6 +5,11 @@ function r = P_CheckPosition(d, thing, x, y)
 %   During: special things are touched if MF_PICKUP.
 %   Out: tmfloorz, tmceilingz, tmdropoffz (the lowest point contacted, monsters won't
 %   move to a dropoff), spechit and numspechit.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 d.tmthing = thing;
 d.tmflags = d.mo_flags(thing);
 

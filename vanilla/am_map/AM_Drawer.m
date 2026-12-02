@@ -1,5 +1,10 @@
 function AM_Drawer(d)
 %AM_DRAWER  Draw the automap into screen 0.
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 BLACK = 0;
 GRAYS = 96;
 GRAYSRANGE = 16;

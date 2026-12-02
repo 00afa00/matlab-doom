@@ -17,6 +17,9 @@ function result = doomwad(mapName, wadPath, testFrames, testExitAt, testKeys)
 %   r = doomwad(map, wad, N, 0, keys) instead presses only the given keys, for testing
 %   the menus. KEYS has rows {frame, key}, and the key 'mouse:40' moves the mouse by 40.
 
+% Copyright (C) 2026 A.F.A. Part of matlab-doom.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 here = fileparts(mfilename('fullpath'));
 if nargin < 1, mapName = ''; end
 if nargin < 2 || isempty(wadPath), wadPath = fullfile(here, '..', 'wad', 'freedoom1.wad'); end

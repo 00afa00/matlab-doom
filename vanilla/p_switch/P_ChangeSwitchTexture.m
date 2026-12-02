@@ -1,6 +1,11 @@
 function P_ChangeSwitchTexture(d, line, useAgain)
 %P_CHANGESWITCHTEXTURE  Change a wall switch's texture to its opposite.
 %   Tell it if the switch is ok to use again (1 = yes, it's a button).
+
+% Based on Doom's C source (linuxdoom-1.10), Copyright (C) 1993-1996 by id Software, Inc.
+% Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
+% Free software under the GNU General Public License version 2, with no warranty. See COPYING.
+
 E = d.E;
 
 if ~useAgain
