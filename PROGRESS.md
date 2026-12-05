@@ -35,7 +35,7 @@ sonraki bölümleri, DOS 1.9 ile karşılaştırma. Ağ kodu çevrilmedi.
 
 Sıradaki adımlar:
 
-1. Elle oynamak: `oyna_orijinal -warp 1 1`. Tuşları, fareyi ve sesi denemek.
+1. Elle oynamak: `play_vanilla -warp 1 1`. Tuşları, fareyi ve sesi denemek.
 2. Kare süresini gerçek oyunda ölçmek. Testteki 2,9 ms ortalama, ama en yavaş kare 315 ms.
 3. Doom 2 ve tam sürüm bölümlerini referansa karşı test etmek (`doomu.wad` referans klasöründe var).
 4. `port/`'u dondurup dondurmamaya karar vermek.
@@ -114,10 +114,10 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 
 ## Sıradaki adımlar
 
-1. Sesi kulakla kontrol etmek: `oyna E1M1`. Test yalnızca çalmanın başladığını ölçüyor, sesi duyamıyor.
+1. Sesi kulakla kontrol etmek: `play_port E1M1`. Test yalnızca çalmanın başladığını ölçüyor, sesi duyamıyor.
 2. `wd_playtest`: takılan haritaları incelemek, önce botun sınırlarını gidermek (E3M6, E4M6 ve E1M2 gibi
    hızlı takılanlardan başlayarak), sonra kalan oyun hatalarını ayırmak.
-3. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. `oyna E2M6`.
+3. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. `play_port E2M6`.
 4. Doom'da hızlanma var, bizde hız anında tam değerine çıkıyor. Atlama öncesi kısa koşu mesafeleri Doom'da
    daha zor olabilir, bizde bu fark ölçülmedi.
 5. Özellik 48 (hareketli duvar): en yaygın eksik, 20 haritada görünüyor.
@@ -179,3 +179,5 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 - **2026-12-05:** ffmpeg 9.1 kuruldu (winget, Gyan.FFmpeg). `demovideo` ffmpeg'i PATH'te bulamazsa kayıt defterindeki
   kullanıcı PATH'ine de bakıyor (kurulumdan önce açılmış MATLAB için). DEMO1 sesli MP4: H.264 640x480 35 kare/sn ve
   AAC 44100 Hz, ikisi de 144,7 sn, 18,7 MB (480, 25 ayarı; ses dahil saniyede yaklaşık 0,13 MB).
+- **2026-12-05:** Başlatıcılar İngilizce adlandırıldı: `oyna_orijinal.bat` → `play_vanilla.bat`, `oyna.bat` → `play_port.bat`;
+  içlerindeki Türkçe açıklama ve hata mesajı da İngilizce oldu. README'ler ve `doom_commandline.m` güncellendi.

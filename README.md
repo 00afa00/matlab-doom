@@ -10,8 +10,8 @@ The repository holds two separate engines:
 
 | Folder | What it is | Start it with |
 |---|---|---|
-| `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `oyna_orijinal.bat` |
-| `port/` | The first engine, which plays Doom-format WAD files. It has its own structure and uses Doom's rules and values | `oyna.bat` |
+| `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `play_vanilla.bat` |
+| `port/` | The first engine, which plays Doom-format WAD files. It has its own structure and uses Doom's rules and values | `play_port.bat` |
 
 The `.bat` files use the MATLAB on your PATH, or else one in `Program Files\MATLAB`. The project has been
 tested with MATLAB R2026b.
@@ -32,8 +32,8 @@ doom('C:\path\DOOM.WAD')               % your own WAD file
 doom('-warp', '1', '3', '-skill', '4') % Doom's own command-line parameters
 ```
 
-On Windows, `oyna_orijinal.bat` does the same and passes its parameters to Doom, for example
-`oyna_orijinal -warp 1 3`.
+On Windows, `play_vanilla.bat` does the same and passes its parameters to Doom, for example
+`play_vanilla -warp 1 3`.
 
 `doom` first looks for the shareware `doom1.wad` in `matlab-doom-ref\wad\`, next to the `matlab-doom` folder, and
 otherwise opens `wad\freedoom1.wad`. The game opens in a 960 by 720 window (smaller if the screen is),
@@ -154,7 +154,7 @@ doomwad('E2M2')                      % one map, medium skill, no menu
 doomwad('', 'C:\path\DOOM.WAD')      % your own WAD file, with the menu
 ```
 
-On Windows, double-click `oyna.bat`. `oyna E2M2` starts that map directly.
+On Windows, double-click `play_port.bat`. `play_port E2M2` starts that map directly.
 
 | Key | Action |
 |---|---|
