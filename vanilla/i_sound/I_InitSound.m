@@ -10,6 +10,15 @@ function I_InitSound(d)
 d.snd_on = false;
 d.mus_on = false;
 I_SetChannels(d);
+if d.snd_capture
+    % demovideo: the game's own mixer with no device, and the music calls kept for later.
+    d.snd_data = cell(d.E.NUMSFX, 1);
+    d.snd_rate = zeros(d.E.NUMSFX, 1);
+    d.snd_on = true;
+    d.mus_on = true;
+    d.mus_log(end + 1, :) = {d.frameCounter, 'volume', d.snd_MusicVolume};
+    return;
+end
 if d.fakeclock || ~usejava('jvm'), return; end
 if isempty(d.snd_data)
     d.snd_data = cell(d.E.NUMSFX, 1);

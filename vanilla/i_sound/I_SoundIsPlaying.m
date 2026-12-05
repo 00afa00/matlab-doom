@@ -6,7 +6,7 @@ function playing = I_SoundIsPlaying(d, handle)
 % Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
 % Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 
-if d.fakeclock || ~d.snd_on
+if (d.fakeclock && ~d.snd_capture) || ~d.snd_on
     playing = false;
 else
     playing = any(d.mix_active & d.mix_handle == handle);

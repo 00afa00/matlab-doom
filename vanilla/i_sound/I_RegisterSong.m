@@ -9,6 +9,14 @@ function handle = I_RegisterSong(d, lump)
 handle = 1;
 d.mus_sequence = [];
 if ~d.mus_on, return; end
+if d.snd_capture
+    data = W_CacheLumpNum(d, lump);
+    if numel(data) >= 4 && isequal(char(data(1:3)'), 'MUS')
+        data = mus2mid(data);
+    end
+    d.mus_midi = data;
+    return;
+end
 try
     data = W_CacheLumpNum(d, lump);
     if numel(data) >= 4 && isequal(char(data(1:3)'), 'MUS')

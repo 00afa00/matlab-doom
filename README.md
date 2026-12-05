@@ -117,8 +117,10 @@ demovideo('..\saves\run.lmp')               % writes ..\saves\run.mp4
 ```
 
 `demovideo` replays the demo with no window and no clock and writes every game tic as a frame, 35 frames
-a second, so the video does not stutter even when the game did. The video has no sound. Use the same WAD
-for recording and for the video. Don't name the demo after a map such as `e1m1`, because the game would
+a second, so the video does not stutter even when the game did. The sound effects come from the game's
+own mixer, and the music is played from the game's music calls by Java's software synthesizer. If
+`ffmpeg` is on the PATH, the sound goes into the MP4. Otherwise the MP4 is silent and the sound is written
+beside it as a WAV file. Use the same WAD for recording and for the video. Don't name the demo after a map such as `e1m1`, because the game would
 then load the demo instead of the map. `demovideo('DEMO1')` makes a video of a demo inside the WAD.
 The default (720 lines, quality 50) makes about 0.5 MB a second. `demovideo(f, [], [], 480, 25)` makes
 about 0.07 MB a second.

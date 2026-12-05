@@ -170,3 +170,9 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   400 tic'lik demo oynatmada aynı konum, can ve mermiyle bitti. `vd_demotest`, `vd_windowtest`, `vd_hudtest`
   geçti. `tests/keys/exit_e1m1.txt` hileyle (duvardan geçme) yapıldığı için video için kullanılmadı. E1M1'i
   baştan sona oynayan gerçek bir kayıt henüz yok: elle oynanması gerekiyor.
+- **2026-12-05:** `demovideo` artık sesi de yazıyor. Yeni `d.snd_capture` modunda oyunun karıştırıcısı cihaz olmadan
+  çalışıyor ve her kare için 315 örnek veriyor; karıştırma `I_MixSound`'a taşındı, hoparlör yolu da onu kullanıyor.
+  Müzik çağrıları kare numarasıyla kaydediliyor, Java'nın yazılım synth'i (`openStream`) bunları çevrimdışı çalıyor.
+  ffmpeg varsa ses MP4'e gömülüyor, yoksa yanına WAV yazılıyor. Bu makinede ffmpeg yok, gömme denenmedi. DEMO1:
+  144,7 sn WAV, müzik kare 0'da başlıyor, ilk 1500 karenin 1363'ünde efekt var. Sesler kulakla dinlenmedi.
+  `vd_soundtest`, `vd_musictest`, `vd_soundtrace`, `vd_demotest`, `vd_windowtest` geçti.

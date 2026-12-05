@@ -6,4 +6,5 @@ function I_UnRegisterSong(d, ~)
 % Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 
 d.mus_sequence = [];
+d.mus_midi = [];
 end

@@ -5,6 +5,10 @@ function I_PlaySong(d, ~, looping)
 % Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
 % Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 
+if d.snd_capture
+    if ~isempty(d.mus_midi), d.mus_log(end + 1, :) = {d.frameCounter, 'play', {d.mus_midi, looping}}; end
+    return;
+end
 if ~d.mus_on || isempty(d.mus_sequence), return; end
 try
     d.mus_sequencer.setSequence(d.mus_sequence);
