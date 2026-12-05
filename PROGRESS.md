@@ -181,3 +181,8 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   AAC 44100 Hz, ikisi de 144,7 sn, 18,7 MB (480, 25 ayarı; ses dahil saniyede yaklaşık 0,13 MB).
 - **2026-12-05:** Başlatıcılar İngilizce adlandırıldı: `oyna_orijinal.bat` → `play_vanilla.bat`, `oyna.bat` → `play_port.bat`;
   içlerindeki Türkçe açıklama ve hata mesajı da İngilizce oldu. README'ler ve `doom_commandline.m` güncellendi.
+- **2026-12-05:** Video bulanıktı ve görüntü küçüktü. `demovideo` artık kareleri ffmpeg'e (x264, `-tune animation`)
+  boru ile veriyor; pikseller önce tam katlarla keskin büyütülüyor (1280x1000), sonra 4:3'e iniyor. Videoda görünüm
+  tam boyut (`ScreenBlocks` 10, oyunu değiştirmez), sağ üstte Doom yazı tipiyle "MATLAB R2026B" (`Label`). Seçenekler
+  Ad=Değer oldu: `Height`, `Crf`, `ScreenBlocks`, `Label`, `Wad`. DEMO1: varsayılan 1280x960 138 MB, `Height=480, Crf=30`
+  11,4 MB; kareler gözle kontrol edildi.

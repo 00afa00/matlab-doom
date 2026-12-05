@@ -1,15 +1,20 @@
-function out = demovideo(demo, out, wad, height, quality)
-%DEMOVIDEO  Turn a demo into an MP4 video, one frame per game tic (35 frames a second).
+function out = demovideo(demo, out, opts)
+%DEMOVIDEO  Turn a demo into an MP4 video with sound, one frame per game tic (35 frames a second).
 %   demovideo('..\saves\run.lmp')          a demo you recorded, writes run.mp4 beside it
 %   demovideo('DEMO1')                     a demo inside the WAD, writes DEMO1.mp4 here
-%   demovideo(demo, 'C:\path\video.mp4', 'C:\path\DOOM.WAD', 960)
-%   demovideo(demo, [], [], 480, 25)       a small file, about 0.13 MB a second of video
-%   The default, height 720 and quality 50, makes about 0.5 MB a second.
+%   demovideo(demo, 'C:\path\video.mp4', Wad='C:\path\DOOM.WAD')
+%   Options, as Name=Value:
+%     Wad           the WAD the demo was recorded with (default: as doom does)
+%     Height        video height, 960 by default; the width is 4:3
+%     Crf           x264 quality, 18 by default; higher is smaller (28 is about a tenth of the size)
+%     ScreenBlocks  view size in the video, 10 (full view with status bar) by default, 0 for the
+%                   size saved in the game's settings. It does not change what happens in the game.
+%     Label         true (default) writes "MATLAB R20xxx" in Doom's font at the top right
 %   The demo is played by the game itself, with no window and no clock, so no frame is lost
-%   however slow the computer. Use the WAD the demo was recorded with.
-%   Sound: the game's own mixer makes the effects, 315 samples a frame, and Java's software synth
-%   plays the music from the game's music calls. If ffmpeg is on the PATH the sound goes into the
-%   MP4; otherwise the MP4 is silent and the sound is written beside it as a WAV file.
+%   however slow the computer. Pixels are enlarged as squares, not blurred. Sound: the game's own
+%   mixer makes the effects, 315 samples a frame, and Java's software synth plays the music from the
+%   game's music calls. This needs ffmpeg on the PATH; without it the video is made by MATLAB's own
+%   encoder, softer and silent, and the sound is written beside it as a WAV file.
 %
 %   Recording a demo:  doom('-warp', '1', '1', '-record', 'run')
 %   Play, and press q to stop recording. The game then closes and writes saves\run.lmp.
@@ -18,19 +23,27 @@ function out = demovideo(demo, out, wad, height, quality)
 % Copyright (C) 2026 A.F.A. Part of matlab-doom.
 % Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 
+arguments
+    demo
+    out = ''
+    opts.Wad = ''
+    opts.Height (1, 1) double {mustBePositive} = 960
+    opts.Crf (1, 1) double = 18
+    opts.ScreenBlocks (1, 1) double = 10
+    opts.Label (1, 1) logical = true
+end
+
 here = fileparts(mfilename('fullpath'));
 addpath(here);
 vd_path();
 
 demo = char(demo);
-if nargin < 3 || isempty(wad)
+wad = char(opts.Wad);
+if isempty(wad)
     wad = fullfile(here, '..', '..', 'matlab-doom-ref', 'wad', 'doom1.wad');
     if ~isfile(wad), wad = fullfile(here, '..', 'wad', 'freedoom1.wad'); end
 end
-wad = char(wad);
 assert(isfile(wad), 'demovideo:wad', 'WAD not found: %s', wad);
-if nargin < 4 || isempty(height), height = 720; end
-if nargin < 5 || isempty(quality), quality = 50; end
 
 % The game reads the demo from a .lmp file whose name is also its lump name.
 work = tempname;
@@ -51,22 +64,35 @@ else
     fclose(fid);
     defaultOut = fullfile(pwd, [upper(demo) '.mp4']);
 end
-if nargin < 2 || isempty(out), out = defaultOut; end
 out = char(out);
-
-% Doom's pixels are taller than wide: 320x200 fills a 4:3 screen.
-height = 2 * round(height / 2);
-width = 2 * round(height * 4 / 3 / 2);
-rows = floor((0:height - 1) * 200 / height) + 1;
-cols = floor((0:width - 1) * 320 / width) + 1;
-
+if isempty(out), out = defaultOut; end
 [outFolder, outBase] = fileparts(out);
+
+height = 2 * round(opts.Height / 2);
+width = 2 * round(height * 4 / 3 / 2);
+ffmpeg = findFfmpeg();
 silent = fullfile(work, 'video.mp4');
-v = VideoWriter(silent, 'MPEG-4');
-v.FrameRate = 35;
-v.Quality = quality;
-open(v);
-closeVideo = onCleanup(@() close(v));
+if ~isempty(ffmpeg)
+    % Each Doom pixel becomes a block of whole pixels (4 wide, 5 high for 960 lines), then the
+    % small step to 4:3 is filtered, so edges stay sharp.
+    sx = max(1, round(width / 320));
+    sy = max(1, round(height / 200));
+    filter = sprintf('scale=%d:%d:flags=neighbor,scale=%d:%d:flags=lanczos,setsar=1', ...
+        320 * sx, 200 * sy, width, height);
+    encoder = startProcess({ffmpeg, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', ...
+        '-s', '320x200', '-r', '35', '-i', '-', '-vf', filter, '-c:v', 'libx264', '-preset', 'slow', ...
+        '-tune', 'animation', '-crf', num2str(opts.Crf), '-pix_fmt', 'yuv420p', silent}, ...
+        fullfile(work, 'encode.log'));
+    pipe = encoder.getOutputStream();
+else
+    rows = floor((0:height - 1) * 200 / height) + 1;
+    cols = floor((0:width - 1) * 320 / width) + 1;
+    v = VideoWriter(silent, 'MPEG-4');
+    v.FrameRate = 35;
+    v.Quality = 95;
+    open(v);
+    closeVideo = onCleanup(@() close(v));
+end
 
 d = G_NewState();
 d.iwadpath = wad;
@@ -77,6 +103,7 @@ d.snd_capture = true;
 frames = 0;
 firstCounter = 0;
 sfx = cell(4096, 1);
+label = [];
 started = tic;
 d.i_capture = @capture;
 
@@ -84,10 +111,25 @@ back = cd(work);
 goBack = onCleanup(@() cd(back));
 evalc('D_DoomMain(d);');
 clear goBack
+if opts.ScreenBlocks > 0
+    d.screenblocks = opts.ScreenBlocks;
+    d.detailLevel = 0;
+    R_SetViewSize(d, opts.ScreenBlocks, 0);
+end
+if opts.Label
+    label = labelPixels(d, sprintf('MATLAB R%s', upper(version('-release'))));
+end
 while ~d.quitting
     D_RunFrame(d);
 end
-clear closeVideo
+if isempty(ffmpeg)
+    clear closeVideo
+else
+    pipe.close();
+    encoder.waitFor();
+    assert(encoder.exitValue() == 0, 'demovideo:ffmpeg', 'ffmpeg failed: %s', ...
+        fileread(fullfile(work, 'encode.log')));
+end
 fprintf('%d frames (%.1f s of video) in %.0f s\n', frames, frames / 35, toc(started));
 
 % Sound at 44100 a second: each of the mixer's 11025 samples held for 4.
@@ -98,13 +140,13 @@ wave = int16(effects + music * 32767);         % int16 clamps, as C's mixer does
 wav = fullfile(work, 'sound.wav');
 audiowrite(wav, wave, 44100);
 
-ffmpeg = findFfmpeg();
 if ~isempty(ffmpeg)
-    cmd = sprintf('"%s" -y -loglevel error -i "%s" -i "%s" -c:v copy -c:a aac -b:a 128k -shortest "%s"', ...
-        ffmpeg, silent, wav, out);
+    cmd = sprintf(['"%s" -y -loglevel error -i "%s" -i "%s" -c:v copy -c:a aac -b:a 160k ' ...
+        '-shortest -movflags +faststart "%s"'], ffmpeg, silent, wav, out);
     [status, msg] = system(cmd);
     assert(status == 0, 'demovideo:ffmpeg', 'ffmpeg failed: %s', msg);
-    fprintf('Video with sound: %s\n', out);
+    info = dir(out);
+    fprintf('Video with sound, %.1f MB: %s\n', info.bytes / 1e6, out);
 else
     copyfile(silent, out);
     copyfile(wav, fullfile(outFolder, [outBase '.wav']));
@@ -116,8 +158,16 @@ if nargout == 0, clear out; end
     function capture(d)
         if isempty(d.i_palette), return; end      % before the first palette
         pal = uint8(round(d.i_palette * 255));
-        idx = double(d.scr0(rows, cols)) + 1;
-        writeVideo(v, reshape(pal(idx, :), height, width, 3));
+        idx = d.scr0;
+        if ~isempty(label), idx(label(:, 1)) = label(:, 2); end
+        if isempty(ffmpeg)
+            big = double(idx(rows, cols)) + 1;
+            writeVideo(v, reshape(pal(big, :), height, width, 3));
+        else
+            t = double(idx') + 1;                  % rows of pixels, left to right
+            rgb = pal(t(:), :)';
+            pipe.write(typecast(rgb(:), 'int8'));
+        end
         frames = frames + 1;
         if frames == 1, firstCounter = d.frameCounter; end
         if frames > numel(sfx), sfx{2 * end} = []; end
@@ -127,6 +177,38 @@ if nargout == 0, clear out; end
             fprintf('  %d frames, %.0f s\n', frames, toc(started));
         end
     end
+end
+
+function label = labelPixels(d, text)
+% Screen indices and colours of text in the HUD font, right-aligned at the top of the screen.
+xs = []; ys = []; vs = uint8([]);
+x = 0;
+for c = upper(text)
+    k = double(c) - 33;                         % HU_FONTSTART is '!'
+    if k < 0 || k >= numel(d.hu_font)
+        x = x + 4;                              % a space, as HUlib_drawTextLine
+        continue;
+    end
+    P = W_CachePatch(d, d.hu_font(k + 1));
+    xs = [xs; x + P.x]; %#ok<AGROW>
+    ys = [ys; P.y]; %#ok<AGROW>
+    vs = [vs; P.v]; %#ok<AGROW>
+    x = x + P.width;
+end
+left = 320 - 4 - x;
+label = [sub2ind([200 320], ys + 3, xs + left + 1), double(vs)];
+end
+
+function p = startProcess(args, logFile)
+% Starts a program with its input as a pipe and its messages in a file.
+list = java.util.ArrayList();
+for k = 1:numel(args)
+    list.add(java.lang.String(args{k}));
+end
+builder = java.lang.ProcessBuilder(list);
+builder.redirectOutput(java.io.File(logFile));
+builder.redirectError(java.io.File(logFile));
+p = builder.start();
 end
 
 function music = renderMusic(log, firstCounter, frames)

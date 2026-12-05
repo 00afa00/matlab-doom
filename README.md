@@ -111,19 +111,30 @@ Doom's own command-line parameters work, for example:
 Record a demo while you play, then let the game turn it into an MP4:
 
 ```matlab
-cd matlab-doom\vanilla
+cd matlab-doomanilla
 doom('-warp', '1', '1', '-record', 'run')   % play; press q to stop recording
-demovideo('..\saves\run.lmp')               % writes ..\saves\run.mp4
+demovideo('..\savesun.lmp')               % writes ..\savesun.mp4
 ```
 
-`demovideo` replays the demo with no window and no clock and writes every game tic as a frame, 35 frames
-a second, so the video does not stutter even when the game did. The sound effects come from the game's
-own mixer, and the music is played from the game's music calls by Java's software synthesizer. If
-`ffmpeg` is on the PATH, the sound goes into the MP4. Otherwise the MP4 is silent and the sound is written
-beside it as a WAV file. Use the same WAD for recording and for the video. Don't name the demo after a map such as `e1m1`, because the game would
-then load the demo instead of the map. `demovideo('DEMO1')` makes a video of a demo inside the WAD.
-The default (720 lines, quality 50) makes about 0.5 MB a second. `demovideo(f, [], [], 480, 25)` makes
-about 0.13 MB a second with sound. On Windows, `winget install --id Gyan.FFmpeg -e` installs ffmpeg.
+`demovideo` replays the demo with the game's own code, with no window and no clock, and writes every
+game tic as a frame, 35 frames a second. The video doesn't stutter even when the game did. Pixels are
+enlarged as sharp squares, the view is full size with the status bar, and "MATLAB R20xxx" is written in
+Doom's font at the top right. The sound effects come from the game's own mixer, and the music is played
+from the game's music calls by Java's software synthesizer. Use the same WAD for recording and for the
+video. Don't name the demo after a map such as `e1m1`, because the game would then load the demo instead
+of the map. `demovideo('DEMO1')` makes a video of a demo inside the WAD.
+
+| Option | Default | |
+|---|---|---|
+| `Height` | 960 | Video height. The width is 4:3 |
+| `Crf` | 18 | x264 quality. Higher numbers make smaller files |
+| `ScreenBlocks` | 10 | View size. 0 keeps the size saved in the game's settings |
+| `Label` | true | The MATLAB label |
+| `Wad` | as `doom` | The WAD the demo was recorded with |
+
+For DEMO1 (145 s), the default makes 138 MB and `demovideo(f, Height=480, Crf=30)` makes 11 MB.
+`demovideo` needs `ffmpeg` on the PATH (on Windows: `winget install --id Gyan.FFmpeg -e`). Without it the
+video comes from MATLAB's own encoder, softer and silent, with the sound in a WAV file beside it.
 
 ### Tests
 
