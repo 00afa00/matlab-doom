@@ -10,8 +10,8 @@ The repository holds two separate engines:
 
 | Folder | What it is | Start it with |
 |---|---|---|
-| `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `oyna_orijinal.bat` |
-| `port/` | The first engine, which plays Doom-format WAD files. It has its own structure and uses Doom's rules and values | `oyna.bat` |
+| `vanilla/` | A line-by-line translation of id Software's Doom C source (`linuxdoom-1.10`), checked tic by tic and frame by frame against the C program | `play_vanilla.bat` |
+| `port/` | The first engine, which plays Doom-format WAD files. It has its own structure and uses Doom's rules and values | `play_port.bat` |
 
 The `.bat` files use the MATLAB on your PATH, or else one in `Program Files\MATLAB`. The project has been
 tested with MATLAB R2026b.
@@ -32,8 +32,8 @@ doom('C:\path\DOOM.WAD')               % your own WAD file
 doom('-warp', '1', '3', '-skill', '4') % Doom's own command-line parameters
 ```
 
-On Windows, `oyna_orijinal.bat` does the same and passes its parameters to Doom, for example
-`oyna_orijinal -warp 1 3`.
+On Windows, `play_vanilla.bat` does the same and passes its parameters to Doom, for example
+`play_vanilla -warp 1 3`.
 
 `doom` first looks for the shareware `doom1.wad` in `matlab-doom-ref\wad\`, next to the `matlab-doom` folder, and
 otherwise opens `wad\freedoom1.wad`. The game opens in a 960 by 720 window (smaller if the screen is),
@@ -106,6 +106,36 @@ Doom's own command-line parameters work, for example:
 | `-record name` | record a demo |
 | `-loadgame 0` | start from save slot 0 |
 
+### Recording a video
+
+Record a demo while you play, then let the game turn it into an MP4:
+
+```matlab
+cd matlab-doom\vanilla
+doom('-warp', '1', '1', '-record', 'run')   % play; press q to stop recording
+demovideo('..\saves\run.lmp')               % writes ..\saves\run.mp4
+```
+
+`demovideo` replays the demo with the game's own code, with no window and no clock, and writes every
+game tic as a frame, 35 frames a second. The video doesn't stutter even when the game did. Pixels are
+enlarged as sharp squares, the view is full size with the status bar, and "MATLAB R20xxx" is written in
+Doom's font at the top right. The sound effects come from the game's own mixer, and the music is played
+from the game's music calls by Java's software synthesizer. Use the same WAD for recording and for the
+video. Don't name the demo after a map such as `e1m1`, because the game would then load the demo instead
+of the map. `demovideo('DEMO1')` makes a video of a demo inside the WAD.
+
+| Option | Default | |
+|---|---|---|
+| `Height` | 960 | Video height. The width is 4:3 |
+| `Crf` | 18 | x264 quality. Higher numbers make smaller files |
+| `ScreenBlocks` | 10 | View size. 0 keeps the size saved in the game's settings |
+| `Label` | true | The MATLAB label |
+| `Wad` | as `doom` | The WAD the demo was recorded with |
+
+For DEMO1 (145 s), the default makes 138 MB and `demovideo(f, Height=480, Crf=30)` makes 11 MB.
+`demovideo` needs `ffmpeg` on the PATH (on Windows: `winget install --id Gyan.FFmpeg -e`). Without it the
+video comes from MATLAB's own encoder, softer and silent, with the sound in a WAV file beside it.
+
 ### Tests
 
 The tests compare the game with a build of the C source, which is kept outside the repository in
@@ -135,7 +165,7 @@ doomwad('E2M2')                      % one map, medium skill, no menu
 doomwad('', 'C:\path\DOOM.WAD')      % your own WAD file, with the menu
 ```
 
-On Windows, double-click `oyna.bat`. `oyna E2M2` starts that map directly.
+On Windows, double-click `play_port.bat`. `play_port E2M2` starts that map directly.
 
 | Key | Action |
 |---|---|

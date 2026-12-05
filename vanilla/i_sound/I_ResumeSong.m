@@ -5,6 +5,10 @@ function I_ResumeSong(d, ~)
 % Changed: translated to MATLAB and adapted for matlab-doom, 2026-11-05.
 % Free software under the GNU General Public License version 2, with no warranty. See COPYING.
 
+if d.snd_capture
+    d.mus_log(end + 1, :) = {d.frameCounter, 'resume', []};
+    return;
+end
 if ~d.mus_on || isempty(d.mus_sequence), return; end
 try
     d.mus_sequencer.start();

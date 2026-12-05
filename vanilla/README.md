@@ -14,7 +14,7 @@ doom('C:\path\DOOM.WAD')               % with your own WAD file
 doom('-warp', '1', '3', '-skill', '4') % Doom's own parameters
 ```
 
-On Windows, `oyna_orijinal.bat` in the parent folder does the same.
+On Windows, `play_vanilla.bat` in the parent folder does the same.
 
 `doom` first looks for `..\..\matlab-doom-ref\wad\doom1.wad` and otherwise opens Freedoom. The full game
 needs your own `DOOM.WAD`. Saves and settings are written to `saves/` in the parent folder.

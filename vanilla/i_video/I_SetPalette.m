@@ -12,7 +12,7 @@ for k = 1:768
 end
 d.paletteSum = sum;
 
-if d.fakeclock, return; end
+if d.fakeclock && isempty(d.i_capture), return; end   % demovideo needs the colours
 % C runs each byte through the gamma table before use.
 if ~isempty(d.gammatable)
     bytes = double(d.gammatable(d.usegamma + 1, bytes + 1));

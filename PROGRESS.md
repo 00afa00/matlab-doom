@@ -35,7 +35,7 @@ sonraki bölümleri, DOS 1.9 ile karşılaştırma. Ağ kodu çevrilmedi.
 
 Sıradaki adımlar:
 
-1. Elle oynamak: `oyna_orijinal -warp 1 1`. Tuşları, fareyi ve sesi denemek.
+1. Elle oynamak: `play_vanilla -warp 1 1`. Tuşları, fareyi ve sesi denemek.
 2. Kare süresini gerçek oyunda ölçmek. Testteki 2,9 ms ortalama, ama en yavaş kare 315 ms.
 3. Doom 2 ve tam sürüm bölümlerini referansa karşı test etmek (`doomu.wad` referans klasöründe var).
 4. `port/`'u dondurup dondurmamaya karar vermek.
@@ -114,10 +114,10 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 
 ## Sıradaki adımlar
 
-1. Sesi kulakla kontrol etmek: `oyna E1M1`. Test yalnızca çalmanın başladığını ölçüyor, sesi duyamıyor.
+1. Sesi kulakla kontrol etmek: `play_port E1M1`. Test yalnızca çalmanın başladığını ölçüyor, sesi duyamıyor.
 2. `wd_playtest`: takılan haritaları incelemek, önce botun sınırlarını gidermek (E3M6, E4M6 ve E1M2 gibi
    hızlı takılanlardan başlayarak), sonra kalan oyun hatalarını ayırmak.
-3. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. `oyna E2M6`.
+3. Yeni hareketi elle denemek: kenardan düşme, asansör, basamaklar, koşu hızı. `play_port E2M6`.
 4. Doom'da hızlanma var, bizde hız anında tam değerine çıkıyor. Atlama öncesi kısa koşu mesafeleri Doom'da
    daha zor olabilir, bizde bu fark ölçülmedi.
 5. Özellik 48 (hareketli duvar): en yaygın eksik, 20 haritada görünüyor.
@@ -163,3 +163,26 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   "port/ C kaynağından türemedi" cümlesi doğrulanmadığı için kaldırıldı.
 - **2026-12-02:** Belgelerdeki ve `vd_refrun`'daki kişisel yollar kaldırıldı. `.bat` dosyaları MATLAB'ı önce
   PATH'te, sonra `Program Files` içinde arıyor.
+- **2026-12-05:** canitrundoom.org projeyi listeledi. "İlk bölüm tamamlandı" işareti için E1M1'in videoda
+  bitirilmesi isteniyor. `vanilla/demovideo.m` eklendi: `-record` ile kaydedilen demoyu pencere ve saat olmadan
+  oynatıp her tic'i bir kare olarak MP4'e yazıyor (35 kare/sn, ses yok). Bunun için `I_FinishUpdate`'e kare yakalama
+  kancası eklendi; oyun mantığı değişmedi. Sınandı: DEMO1 videosu (5066 kare, 101 sn'de), sahte saatle kaydedilen
+  400 tic'lik demo oynatmada aynı konum, can ve mermiyle bitti. `vd_demotest`, `vd_windowtest`, `vd_hudtest`
+  geçti. `tests/keys/exit_e1m1.txt` hileyle (duvardan geçme) yapıldığı için video için kullanılmadı. E1M1'i
+  baştan sona oynayan gerçek bir kayıt henüz yok: elle oynanması gerekiyor.
+- **2026-12-05:** `demovideo` artık sesi de yazıyor. Yeni `d.snd_capture` modunda oyunun karıştırıcısı cihaz olmadan
+  çalışıyor ve her kare için 315 örnek veriyor; karıştırma `I_MixSound`'a taşındı, hoparlör yolu da onu kullanıyor.
+  Müzik çağrıları kare numarasıyla kaydediliyor, Java'nın yazılım synth'i (`openStream`) bunları çevrimdışı çalıyor.
+  ffmpeg varsa ses MP4'e gömülüyor, yoksa yanına WAV yazılıyor. Bu makinede ffmpeg yok, gömme denenmedi. DEMO1:
+  144,7 sn WAV, müzik kare 0'da başlıyor, ilk 1500 karenin 1363'ünde efekt var. Sesler kulakla dinlenmedi.
+  `vd_soundtest`, `vd_musictest`, `vd_soundtrace`, `vd_demotest`, `vd_windowtest` geçti.
+- **2026-12-05:** ffmpeg 9.1 kuruldu (winget, Gyan.FFmpeg). `demovideo` ffmpeg'i PATH'te bulamazsa kayıt defterindeki
+  kullanıcı PATH'ine de bakıyor (kurulumdan önce açılmış MATLAB için). DEMO1 sesli MP4: H.264 640x480 35 kare/sn ve
+  AAC 44100 Hz, ikisi de 144,7 sn, 18,7 MB (480, 25 ayarı; ses dahil saniyede yaklaşık 0,13 MB).
+- **2026-12-05:** Başlatıcılar İngilizce adlandırıldı: `oyna_orijinal.bat` → `play_vanilla.bat`, `oyna.bat` → `play_port.bat`;
+  içlerindeki Türkçe açıklama ve hata mesajı da İngilizce oldu. README'ler ve `doom_commandline.m` güncellendi.
+- **2026-12-05:** Video bulanıktı ve görüntü küçüktü. `demovideo` artık kareleri ffmpeg'e (x264, `-tune animation`)
+  boru ile veriyor; pikseller önce tam katlarla keskin büyütülüyor (1280x1000), sonra 4:3'e iniyor. Videoda görünüm
+  tam boyut (`ScreenBlocks` 10, oyunu değiştirmez), sağ üstte Doom yazı tipiyle "MATLAB R2026B" (`Label`). Seçenekler
+  Ad=Değer oldu: `Height`, `Crf`, `ScreenBlocks`, `Label`, `Wad`. DEMO1: varsayılan 1280x960 138 MB, `Height=480, Crf=30`
+  11,4 MB; kareler gözle kontrol edildi.

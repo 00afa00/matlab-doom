@@ -8,6 +8,7 @@ function I_FinishUpdate(d)
 if d.fakeclock
     d.pixelSum = I_ScreenHash(d);
     d.frameCounter = d.frameCounter + 1;
+    if ~isempty(d.i_capture), d.i_capture(d); end
     return;
 end
 % Wipes do not go back to D_DoomLoop for a long time, and the sound must not run dry.

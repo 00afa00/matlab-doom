@@ -122,12 +122,16 @@ classdef DoomState < handle
         mix_step = zeros(8, 1); mix_lv = zeros(8, 1); mix_rv = zeros(8, 1); mix_start = zeros(8, 1)
         mix_handle = zeros(8, 1); mix_handlenums = 0
         mus_on = false; mus_sequencer = []; mus_synth = []; mus_sequence = []
+        % demovideo: the mixer runs with no device, and music calls are kept as {frame, kind, data}.
+        snd_capture = false; mus_log = cell(0, 3); mus_midi = []
         % i_system. fakeclock true means a test run: no window, no sound, a clock that counts its calls.
         fakeclock = false; i_faketime = 0; i_basetime = []; i_keyscript = zeros(0, 3); i_quittic = inf
         % i_video. i_evq has a row type, data1, data2, data3 for each event waiting for I_StartTic.
         paletteSum = 0; pixelSum = 0; frameCounter = 0; i_hashpow = []
         i_alttimer = []; i_lastbutton = 1; i_fig = []; i_im = []; i_palette = []; i_evq = zeros(0, 4); i_keydown = false(1, 256)
         i_grabbed = false; i_center = [0 0]; i_buttons = 0; i_fakepointer = []
+        % demovideo: called with d on every finished frame of a fake-clock run.
+        i_capture = []
 
         %% ---- m_random ----
         rndindex = 0; prndindex = 0
