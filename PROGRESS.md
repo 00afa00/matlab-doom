@@ -114,6 +114,8 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
 
 ## Sıradaki adımlar
 
+0. canitrundoom.org "ilk bölüm tamamlandı" işareti: E1M1'i hilesiz oynayıp `demovideo` ile videoya çevirmek ve
+   zvolchak/can-it-run-doom#318'e yorum olarak yazmak (ayrıntı: günlükteki son madde).
 1. Sesi kulakla kontrol etmek: `play_port E1M1`. Test yalnızca çalmanın başladığını ölçüyor, sesi duyamıyor.
 2. `wd_playtest`: takılan haritaları incelemek, önce botun sınırlarını gidermek (E3M6, E4M6 ve E1M2 gibi
    hızlı takılanlardan başlayarak), sonra kalan oyun hatalarını ayırmak.
@@ -186,3 +188,8 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   tam boyut (`ScreenBlocks` 10, oyunu değiştirmez), sağ üstte Doom yazı tipiyle "MATLAB R2026B" (`Label`). Seçenekler
   Ad=Değer oldu: `Height`, `Crf`, `ScreenBlocks`, `Label`, `Wad`. DEMO1: varsayılan 1280x960 138 MB, `Height=480, Crf=30`
   11,4 MB; kareler gözle kontrol edildi.
+- **2026-12-05:** PR #4 (`demovideo`, ses, başlatıcı adları) `main`'e birleşti (`540cda9`). Birleşmiş dallar
+  (`port/vanilla`, `feature/menu-automap-saves`, `fix/map-reachability`) yerelde ve GitHub'da silindi, depoda yalnızca
+  `main` var. canitrundoom videosu hâlâ yok. Yapılacaklar: E1M1'i hilesiz oynayıp kaydetmek
+  (`play_vanilla -warp 1 1 -record run`, bitince q), `demovideo('..\saves\run.lmp', Height=480, Crf=30)`, videoyu
+  YouTube'a ya da doğrudan issue #318'deki yoruma yüklemek (GitHub ücretsiz hesapta video sınırı 10 MB).
