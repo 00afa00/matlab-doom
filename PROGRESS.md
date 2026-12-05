@@ -163,3 +163,10 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   "port/ C kaynağından türemedi" cümlesi doğrulanmadığı için kaldırıldı.
 - **2026-12-02:** Belgelerdeki ve `vd_refrun`'daki kişisel yollar kaldırıldı. `.bat` dosyaları MATLAB'ı önce
   PATH'te, sonra `Program Files` içinde arıyor.
+- **2026-12-05:** canitrundoom.org projeyi listeledi. "İlk bölüm tamamlandı" işareti için E1M1'in videoda
+  bitirilmesi isteniyor. `vanilla/demovideo.m` eklendi: `-record` ile kaydedilen demoyu pencere ve saat olmadan
+  oynatıp her tic'i bir kare olarak MP4'e yazıyor (35 kare/sn, ses yok). Bunun için `I_FinishUpdate`'e kare yakalama
+  kancası eklendi; oyun mantığı değişmedi. Sınandı: DEMO1 videosu (5066 kare, 101 sn'de), sahte saatle kaydedilen
+  400 tic'lik demo oynatmada aynı konum, can ve mermiyle bitti. `vd_demotest`, `vd_windowtest`, `vd_hudtest`
+  geçti. `tests/keys/exit_e1m1.txt` hileyle (duvardan geçme) yapıldığı için video için kullanılmadı. E1M1'i
+  baştan sona oynayan gerçek bir kayıt henüz yok: elle oynanması gerekiyor.

@@ -128,6 +128,8 @@ classdef DoomState < handle
         paletteSum = 0; pixelSum = 0; frameCounter = 0; i_hashpow = []
         i_alttimer = []; i_lastbutton = 1; i_fig = []; i_im = []; i_palette = []; i_evq = zeros(0, 4); i_keydown = false(1, 256)
         i_grabbed = false; i_center = [0 0]; i_buttons = 0; i_fakepointer = []
+        % demovideo: called with d on every finished frame of a fake-clock run.
+        i_capture = []
 
         %% ---- m_random ----
         rndindex = 0; prndindex = 0

@@ -106,6 +106,23 @@ Doom's own command-line parameters work, for example:
 | `-record name` | record a demo |
 | `-loadgame 0` | start from save slot 0 |
 
+### Recording a video
+
+Record a demo while you play, then let the game turn it into an MP4:
+
+```matlab
+cd matlab-doom\vanilla
+doom('-warp', '1', '1', '-record', 'run')   % play; press q to stop recording
+demovideo('..\saves\run.lmp')               % writes ..\saves\run.mp4
+```
+
+`demovideo` replays the demo with no window and no clock and writes every game tic as a frame, 35 frames
+a second, so the video does not stutter even when the game did. The video has no sound. Use the same WAD
+for recording and for the video. Don't name the demo after a map such as `e1m1`, because the game would
+then load the demo instead of the map. `demovideo('DEMO1')` makes a video of a demo inside the WAD.
+The default (720 lines, quality 50) makes about 0.5 MB a second. `demovideo(f, [], [], 480, 25)` makes
+about 0.07 MB a second.
+
 ### Tests
 
 The tests compare the game with a build of the C source, which is kept outside the repository in
