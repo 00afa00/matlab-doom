@@ -44,11 +44,15 @@ if isempty(wad)
     if ~isfile(wad), wad = fullfile(here, '..', 'wad', 'freedoom1.wad'); end
 end
 assert(isfile(wad), 'demovideo:wad', 'WAD not found: %s', wad);
+% The game runs in a temporary folder, so a relative path would point to the wrong place there.
+f = dir(wad);
+wad = fullfile(f.folder, f.name);
 
 % The game reads the demo from a .lmp file whose name is also its lump name.
 work = tempname;
 mkdir(work);
-removeWork = onCleanup(@() rmdir(work, 's'));
+programs = java.util.ArrayList();
+removeWork = onCleanup(@() cleanUp(work, programs));
 if isfile(demo)
     copyfile(demo, fullfile(work, 'VIDDEMO.lmp'));
     [folder, base] = fileparts(demo);
@@ -83,6 +87,7 @@ if ~isempty(ffmpeg)
         '-s', '320x200', '-r', '35', '-i', '-', '-vf', filter, '-c:v', 'libx264', '-preset', 'slow', ...
         '-tune', 'animation', '-crf', num2str(opts.Crf), '-pix_fmt', 'yuv420p', silent}, ...
         fullfile(work, 'encode.log'));
+    programs.add(encoder);
     pipe = encoder.getOutputStream();
 else
     rows = floor((0:height - 1) * 200 / height) + 1;
@@ -177,6 +182,15 @@ if nargout == 0, clear out; end
             fprintf('  %d frames, %.0f s\n', frames, toc(started));
         end
     end
+end
+
+function cleanUp(work, programs)
+% After an error ffmpeg may still be running and holding its log file open.
+for k = 0:programs.size() - 1
+    programs.get(k).destroy();
+    programs.get(k).waitFor();
+end
+rmdir(work, 's');
 end
 
 function label = labelPixels(d, text)
