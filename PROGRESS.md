@@ -176,3 +176,6 @@ listeyi veriyor, 9, 30 ve 96 bu listede yok. README'deki liste doğrulanmalı.
   ffmpeg varsa ses MP4'e gömülüyor, yoksa yanına WAV yazılıyor. Bu makinede ffmpeg yok, gömme denenmedi. DEMO1:
   144,7 sn WAV, müzik kare 0'da başlıyor, ilk 1500 karenin 1363'ünde efekt var. Sesler kulakla dinlenmedi.
   `vd_soundtest`, `vd_musictest`, `vd_soundtrace`, `vd_demotest`, `vd_windowtest` geçti.
+- **2026-12-05:** ffmpeg 9.1 kuruldu (winget, Gyan.FFmpeg). `demovideo` ffmpeg'i PATH'te bulamazsa kayıt defterindeki
+  kullanıcı PATH'ine de bakıyor (kurulumdan önce açılmış MATLAB için). DEMO1 sesli MP4: H.264 640x480 35 kare/sn ve
+  AAC 44100 Hz, ikisi de 144,7 sn, 18,7 MB (480, 25 ayarı; ses dahil saniyede yaklaşık 0,13 MB).

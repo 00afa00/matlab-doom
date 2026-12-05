@@ -3,7 +3,7 @@ function out = demovideo(demo, out, wad, height, quality)
 %   demovideo('..\saves\run.lmp')          a demo you recorded, writes run.mp4 beside it
 %   demovideo('DEMO1')                     a demo inside the WAD, writes DEMO1.mp4 here
 %   demovideo(demo, 'C:\path\video.mp4', 'C:\path\DOOM.WAD', 960)
-%   demovideo(demo, [], [], 480, 25)       a small file, about 0.07 MB a second of video
+%   demovideo(demo, [], [], 480, 25)       a small file, about 0.13 MB a second of video
 %   The default, height 720 and quality 50, makes about 0.5 MB a second.
 %   The demo is played by the game itself, with no window and no clock, so no frame is lost
 %   however slow the computer. Use the WAD the demo was recorded with.
@@ -253,5 +253,20 @@ path = '';
 if status == 0
     lines = strtrim(strsplit(strtrim(where), newline));
     path = lines{1};
+    return;
+end
+% A MATLAB started before ffmpeg was installed has the old PATH: look in the saved one too.
+if ~ispc, return; end
+try
+    saved = winqueryreg('HKEY_CURRENT_USER', 'Environment', 'Path');
+catch
+    return;
+end
+for folder = strsplit(saved, ';')
+    candidate = fullfile(strtrim(folder{1}), 'ffmpeg.exe');
+    if ~isempty(strtrim(folder{1})) && isfile(candidate)
+        path = candidate;
+        return;
+    end
 end
 end
