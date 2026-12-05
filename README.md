@@ -111,9 +111,9 @@ Doom's own command-line parameters work, for example:
 Record a demo while you play, then let the game turn it into an MP4:
 
 ```matlab
-cd matlab-doomanilla
+cd matlab-doom\vanilla
 doom('-warp', '1', '1', '-record', 'run')   % play; press q to stop recording
-demovideo('..\savesun.lmp')               % writes ..\savesun.mp4
+demovideo('..\saves\run.lmp')               % writes ..\saves\run.mp4
 ```
 
 `demovideo` replays the demo with the game's own code, with no window and no clock, and writes every
